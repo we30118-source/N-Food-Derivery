@@ -94,12 +94,16 @@ function testLoginButton() {
 <button onclick="alert('ระบบสั่งอาหารกำลังพัฒนา')">ดูตะกร้าสินค้า</button>
 </div>
 </main>
-window.TEST_NFOOD = "โหลดสคริปต์หลักแล้ว";
+
 <script>
+window.TEST_NFOOD = "โหลดสคริปต์หลักแล้ว";
+
 const SUPABASE_URL="https://iprkiwdklrhndfdphyax.supabase.co";
 const SUPABASE_KEY="sb_publishable_YVVl-TYrH1Jq5bAxTRhMbQ_6oIZa7BR";
 
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);console.log("Supabase:", db);
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+console.log("Supabase:", db);
 console.log("URL:", SUPABASE_URL);
 console.log("Supabase SDK:", window.supabase);
 
