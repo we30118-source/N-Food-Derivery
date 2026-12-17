@@ -413,6 +413,42 @@ card.append(
   addButton
 );
 
+const savedMenuTitle = document.createElement("h4");
+savedMenuTitle.textContent = "📋 เมนูอาหารของร้าน";
+
+const savedMenuList = document.createElement("div");
+savedMenuList.textContent = "กำลังโหลดเมนู...";
+
+card.append(savedMenuTitle, savedMenuList);
+
+async function loadShopMenu(){
+  const {data: menuData, error: menuError} = await db
+    .from("menu_items")
+    .select("*")
+    .eq("shop_id", shop.id)
+    .order("created_at", {ascending: false});
+
+  if(menuError){
+    savedMenuList.textContent = "โหลดเมนูไม่สำเร็จ: " + menuError.message;
+    return;
+  }
+
+  savedMenuList.replaceChildren();
+
+  if(!menuData || menuData.length === 0){
+    savedMenuList.textContent = "ยังไม่มีเมนูอาหาร";
+    return;
+  }
+
+  menuData.forEach(food => {
+    const p = document.createElement("p");
+    p.textContent = food.item_name + " — " + food.price + " บาท";
+    savedMenuList.appendChild(p);
+  });
+}
+
+loadShopMenu();
+
 });
 }
 
