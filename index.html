@@ -141,47 +141,58 @@ password:document.getElementById("password").value
 };
 }
 
-async function signUp(){
-const {email,password}=getCredentials();
-if(!email||!password)return showMessage("กรุณากรอกอีเมลและรหัสผ่าน");
-if(password.length<6)return showMessage("รหัสผ่านต้องมีอย่างน้อย 6 ตัว");
-
-showMessage("กำลังสมัครสมาชิก...","#168b48");
-const {data,error}=await db.auth.signUp({
-email,password,
-options:{emailRedirectTo:window.location.origin+window.location.pathname}
-});
-if(error)return showMessage(error.message);
-
-if(data.session){
-showMessage("สมัครสมาชิกสำเร็จ","#168b48");
-}else{
-showMessage("สมัครสมาชิกสำเร็จ กรุณายืนยันอีเมลก่อนเข้าสู่ระบบ","#168b48");
-};
-}
-alert("โหลดฟังก์ชัน signIn แล้ว");
-window.signIn = async function(){
-alert("เข้าสู่ฟังก์ชัน signIn แล้ว");
-
+window.signUp = async function(){
   try {
     const {email,password}=getCredentials();
 
-    if(!email || !password){
-      showMessage("กรุณากรอกอีเมลและรหัสผ่าน");
-      return;
-    }
+    if(!email || !password)
+      return showMessage("กรุณากรอกอีเมลและรหัสผ่าน");
+
+    if(password.length < 6)
+      return showMessage("รหัสผ่านต้องมีอย่างน้อย 6 ตัว");
+
+    showMessage("กำลังสมัครสมาชิก...","#168b48");
+
+    const {data,error}=await db.auth.signUp({
+      email,
+      password,
+      options:{
+        emailRedirectTo:window.location.origin+window.location.pathname
+      }
+    });
+
+    if(error) return showMessage(error.message);
+
+    showMessage(
+      data.session
+        ? "สมัครสมาชิกสำเร็จ"
+        : "สมัครสำเร็จ กรุณายืนยันอีเมล",
+      "#168b48"
+    );
+
+  } catch(e) {
+    showMessage("สมัครสมาชิกผิดพลาด: "+e.message);
+  }
+};
+
+window.signIn = async function(){
+  try {
+    alert("เริ่มเข้าสู่ระบบ");
+
+    const {email,password}=getCredentials();
+
+    if(!email || !password)
+      return showMessage("กรุณากรอกอีเมลและรหัสผ่าน");
 
     showMessage("กำลังเข้าสู่ระบบ...","#168b48");
 
     const {data,error}=await db.auth.signInWithPassword({
-      email:email,
-      password:password
+      email,
+      password
     });
 
-    if(error){
-      showMessage("เข้าสู่ระบบไม่สำเร็จ: "+error.message);
-      return;
-    }
+    if(error)
+      return showMessage("เข้าสู่ระบบไม่สำเร็จ: "+error.message);
 
     showMessage("เข้าสู่ระบบสำเร็จ!","#168b48");
 
