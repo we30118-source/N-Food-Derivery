@@ -892,6 +892,97 @@ if(searchBox){
 
 loadCustomerFoods();
 
+// ระบบยืนยันสั่งซื้อ N FOOD
+const checkoutButton = document.getElementById("checkoutButton");
+
+if(checkoutButton){
+  checkoutButton.onclick = async function(){
+
+    if(cartItems.length === 0){
+      alert("กรุณาเลือกอาหารก่อนสั่งซื้อ");
+      return;
+    }
+
+    const address = document
+      .getElementById("deliveryAddress")
+      .value.trim();
+
+    if(!address){
+      alert("กรุณากรอกที่อยู่จัดส่ง");
+      return;
+    }
+
+    const paymentMethod = document.querySelector(
+      'input[name="paymentMethod"]:checked'
+    )?.value;
+
+    if(!paymentMethod){
+      alert("กรุณาเลือกวิธีชำระเงิน");
+      return;
+    }
+
+    const {data: userData, error: userError} =
+      await db.auth.getUser();
+
+    if(userError || !userData.user){
+      alert("กรุณาเข้าสู่ระบบก่อนสั่งอาหาร");
+      return;
+    }
+
+    if(!cartShopId){
+      alert("ไม่พบร้านค้าในตะกร้า");
+      return;
+    }
+
+    checkoutButton.disabled = true;
+    checkoutButton.textContent = "กำลังบันทึกคำสั่งซื้อ...";
+
+    const items = cartItems.map(item => ({
+      id: item.id,
+      quantity: item.quantity
+    }));
+
+    const {data, error} = await db.rpc(
+      "create_food_order",
+      {
+        p_shop_id: cartShopId,
+        p_delivery_address: address,
+        p_payment_method: paymentMethod,
+        p_items: items
+      }
+    );
+
+    if(error){
+      alert("สั่งซื้อไม่สำเร็จ: " + error.message);
+      checkoutButton.disabled = false;
+      checkoutButton.textContent = "ยืนยันสั่งซื้อ";
+      return;
+    }
+
+    if(!data || !data.success || !data.order_id){
+      alert("ไม่สามารถยืนยันคำสั่งซื้อได้");
+      checkoutButton.disabled = false;
+      checkoutButton.textContent = "ยืนยันสั่งซื้อ";
+      return;
+    }
+
+    alert(
+      "สั่งซื้อสำเร็จ!\n" +
+      "เลขที่คำสั่งซื้อ: " + data.order_id +
+      "\nยอดรวม: " + data.total_amount + " บาท"
+    );
+
+    cartItems = [];
+    cartShopId = null;
+    updateCart();
+
+    document.getElementById("deliveryAddress").value = "";
+
+    checkoutButton.disabled = false;
+    checkoutButton.textContent = "ยืนยันสั่งซื้อ";
+  };
+}
+
 console.log("TEST N FOOD:", window.TEST_NFOOD);
 console.log("TEST SIGNIN:", typeof window.signIn);
 alert("ถึงจุดตรวจที่ 1");
