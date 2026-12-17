@@ -500,7 +500,17 @@ menuData.forEach(food => {
 
   const p = document.createElement("p");
   p.textContent = food.item_name + " — " + food.price + " บาท";
+if(food.image_url){
+  const img = document.createElement("img");
+  img.src = food.image_url;
+  img.style.width = "150px";
+  img.style.height = "120px";
+  img.style.objectFit = "cover";
+  img.style.borderRadius = "10px";
+  img.style.display = "block";
 
+  row.appendChild(img);
+}
   const statusButton = document.createElement("button");
   statusButton.textContent = food.is_available
     ? "🟢 พร้อมขาย"
