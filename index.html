@@ -18,7 +18,7 @@ input{width:100%;padding:13px;border:1px solid #ddd;border-radius:9px;font-size:
 button{background:#168b48;color:white;border:0;border-radius:9px;padding:11px 15px;font-size:15px;margin:4px;cursor:pointer}
 .secondary{background:#555}
 #message{white-space:pre-wrap;color:#b00020;margin:10px 0}
-#userInfo{color:#168b48}
+#userInfo{color:#168b48;overflow-wrap:anywhere}
 .search{border:0}
 .food{display:flex;gap:12px;align-items:center}
 .emoji{font-size:40px}
@@ -26,6 +26,8 @@ button{background:#168b48;color:white;border:0;border-radius:9px;padding:11px 15
 .info h3{margin:0 0 7px}
 .price{color:#168b48;font-weight:bold}
 .cart{background:#168b48;color:white;padding:16px;border-radius:12px;text-align:center;margin-top:20px}
+#profilePanel{display:none}
+.small{font-size:13px;color:#666}
 </style>
 </head>
 <body>
@@ -39,17 +41,36 @@ button{background:#168b48;color:white;border:0;border-radius:9px;padding:11px 15
 <main>
 <section class="panel">
 <h2>👤 สมาชิก N FOOD</h2>
+
 <div id="authForm">
 <input id="email" type="email" placeholder="อีเมล">
 <input id="password" type="password" placeholder="รหัสผ่าน (อย่างน้อย 6 ตัว)">
 <button onclick="signUp()">สมัครสมาชิก</button>
 <button onclick="signIn()">เข้าสู่ระบบ</button>
 </div>
+
 <div id="userPanel" hidden>
 <p id="userInfo"></p>
 <button class="secondary" onclick="signOut()">ออกจากระบบ</button>
 </div>
+
 <div id="message"></div>
+</section>
+
+<section class="panel" id="profilePanel">
+<h2>📝 ข้อมูลส่วนตัว</h2>
+<p class="small">กรุณากรอกชื่อและเบอร์โทรศัพท์ก่อนเริ่มใช้บริการ</p>
+
+<label for="fullName">ชื่อ-นามสกุล</label>
+<input id="fullName" type="text" maxlength="100"
+placeholder="กรอกชื่อ-นามสกุล">
+
+<label for="phone">เบอร์โทรศัพท์</label>
+<input id="phone" type="tel" maxlength="10"
+inputmode="numeric" placeholder="กรอกเบอร์โทรศัพท์ 10 หลัก">
+
+<button onclick="saveProfile()">บันทึกข้อมูล</button>
+<p id="profileMessage"></p>
 </section>
 
 <input class="search" id="search" placeholder="🔍 ค้นหาอาหารหรือร้านค้า">
@@ -82,9 +103,16 @@ const foods = [
 ];
 
 let count = 0;
+let currentUser = null;
 
 function showMessage(text,color){
   const el=document.getElementById("message");
+  el.textContent=text;
+  el.style.color=color || "#b00020";
+}
+
+function showProfileMessage(text,color){
+  const el=document.getElementById("profileMessage");
   el.textContent=text;
   el.style.color=color || "#b00020";
 }
@@ -120,7 +148,7 @@ async function signUp(){
   if(error) return showMessage(error.message);
 
   if(data.session){
-    showMessage("สมัครสมาชิกสำเร็จ!","#168b48");
+    showMessage("สมัครสมาชิกสำเร็จ","#168b48");
   }else{
     showMessage("สมัครสมาชิกสำเร็จ กรุณาเปิดอีเมลเพื่อยืนยันก่อนเข้าสู่ระบบ","#168b48");
   }
@@ -141,32 +169,125 @@ async function signIn(){
   });
 
   if(error) return showMessage(error.message);
+
   showMessage("เข้าสู่ระบบสำเร็จ!","#168b48");
 }
 
 async function signOut(){
   const {error}=await db.auth.signOut();
+
   if(error) return showMessage(error.message);
+
+  currentUser=null;
+  updateAuth(null);
   showMessage("ออกจากระบบแล้ว","#168b48");
 }
 
 function updateAuth(session){
   const loggedIn=!!session;
 
+  currentUser=loggedIn ? session.user : null;
+
   document.getElementById("authForm").hidden=loggedIn;
   document.getElementById("userPanel").hidden=!loggedIn;
 
   document.getElementById("userInfo").textContent=
     loggedIn ? "เข้าสู่ระบบด้วย: "+session.user.email : "";
+
+  document.getElementById("profilePanel").style.display=
+    loggedIn ? "block" : "none";
+
+  if(!loggedIn){
+    document.getElementById("fullName").value="";
+    document.getElementById("phone").value="";
+    showProfileMessage("");
+  }
+}
+
+async function loadProfile(user){
+  if(!user) return;
+
+  showProfileMessage("กำลังโหลดข้อมูล...","#168b48");
+
+  const {data,error}=await db
+    .from("profiles")
+    .select("full_name,phone")
+    .eq("id",user.id)
+    .maybeSingle();
+
+  if(error){
+    showProfileMessage("โหลดข้อมูลไม่สำเร็จ: "+error.message);
+    return;
+  }
+
+  if(data){
+    document.getElementById("fullName").value=data.full_name || "";
+    document.getElementById("phone").value=data.phone || "";
+  }
+
+  if(data && data.full_name && data.phone){
+    showProfileMessage("ข้อมูลสมาชิกครบแล้ว","#168b48");
+  }else{
+    showProfileMessage("กรุณากรอกข้อมูลให้ครบ","#b00020");
+  }
+}
+
+async function saveProfile(){
+  if(!currentUser){
+    return showProfileMessage("กรุณาเข้าสู่ระบบก่อน");
+  }
+
+  const fullName=document.getElementById("fullName").value.trim();
+  const phone=document.getElementById("phone").value.trim();
+
+  if(!fullName){
+    return showProfileMessage("กรุณากรอกชื่อ-นามสกุล");
+  }
+
+  if(!/^[0-9]{10}$/.test(phone)){
+    return showProfileMessage("กรุณากรอกเบอร์โทรศัพท์ 10 หลัก");
+  }
+
+  showProfileMessage("กำลังบันทึก...","#168b48");
+
+  const {error}=await db
+    .from("profiles")
+    .update({
+      full_name:fullName,
+      phone:phone
+    })
+    .eq("id",currentUser.id);
+
+  if(error){
+    return showProfileMessage("บันทึกไม่สำเร็จ: "+error.message);
+  }
+
+  showProfileMessage("บันทึกข้อมูลสมาชิกสำเร็จแล้ว","#168b48");
 }
 
 db.auth.onAuthStateChange((event,session)=>{
   updateAuth(session);
+
+  if(session){
+    setTimeout(()=>{
+      loadProfile(session.user);
+    },0);
+  }
 });
 
 async function loadSession(){
-  const {data}=await db.auth.getSession();
+  const {data,error}=await db.auth.getSession();
+
+  if(error){
+    showMessage("ตรวจสอบสถานะสมาชิกไม่สำเร็จ");
+    return;
+  }
+
   updateAuth(data.session);
+
+  if(data.session){
+    await loadProfile(data.session.user);
+  }
 }
 
 function showFoods(list){
