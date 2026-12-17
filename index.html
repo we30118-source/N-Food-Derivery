@@ -96,17 +96,52 @@ function testLoginButton() {
 
   <button id="viewCartButton">ดูตะกร้าสินค้า</button>
 
-  <div id="cartDetails" style="display:none; margin-top:15px;">
-    <h3>รายการอาหารของฉัน</h3>
-    <div id="cartItems"></div>
+  
+<div id="cartDetails" style="display:none; margin-top:15px;">
+  <h3>รายการอาหารของฉัน</h3>
+  <div id="cartItems"></div>
 
-    <h3>ยอดรวม: <span id="cartTotal">0</span> บาท</h3>
+  <h3>ยอดรวม: <span id="cartTotal">0</span> บาท</h3>
 
-    <button id="clearCartButton">ล้างตะกร้า</button>
-  </div>
+  <button id="clearCartButton">ล้างตะกร้า</button>
+
+  <hr>
+
+  <h3>ข้อมูลจัดส่ง</h3>
+
+  <label>ที่อยู่สำหรับจัดส่ง</label>
+  <textarea
+    id="deliveryAddress"
+    placeholder="บ้านเลขที่ หมู่บ้าน ตำบล อำเภอ และรายละเอียดเพิ่มเติม"
+    style="width:100%; min-height:90px; padding:10px; box-sizing:border-box;"
+  ></textarea>
+
+  <h3>วิธีชำระเงิน</h3>
+
+  <label>
+    <input type="radio" name="paymentMethod" value="cash" checked>
+    เงินสดเมื่อได้รับอาหาร
+  </label>
+
+  <br>
+
+  <label>
+    <input type="radio" name="paymentMethod" value="transfer">
+    โอนเงินผ่านธนาคาร
+  </label>
+
+  <br><br>
+
+  <button id="checkoutButton" style="width:100%; padding:12px;">
+    ยืนยันสั่งซื้อ
+  </button>
+
+  <p id="checkoutMessage"></p>
+</div>
 </div>
 
 </main>
+
 
 <script>
 window.TEST_NFOOD = "โหลดสคริปต์หลักแล้ว";
