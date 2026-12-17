@@ -88,11 +88,24 @@ function testLoginButton() {
 <h2>🔥 เมนูแนะนำ</h2>
 <div id="menu"></div>
 
+
 <div class="cart">
-🛒 ตะกร้าของฉัน: <span id="count">0</span> รายการ
-<br><br>
-<button onclick="alert('ระบบสั่งอาหารกำลังพัฒนา')">ดูตะกร้าสินค้า</button>
+  🛒 ตะกร้าของฉัน:
+  <span id="count">0</span> รายการ
+  <br><br>
+
+  <button id="viewCartButton">ดูตะกร้าสินค้า</button>
+
+  <div id="cartDetails" style="display:none; margin-top:15px;">
+    <h3>รายการอาหารของฉัน</h3>
+    <div id="cartItems"></div>
+
+    <h3>ยอดรวม: <span id="cartTotal">0</span> บาท</h3>
+
+    <button id="clearCartButton">ล้างตะกร้า</button>
+  </div>
 </div>
+
 </main>
 
 <script>
@@ -635,7 +648,8 @@ await loadMyShops();
 
 
 let customerFoods = [];
-
+let cartItems = [];
+let cartShopId = null;
 function showFoods(list){
   const menu = document.getElementById("menu");
   menu.replaceChildren();
@@ -687,14 +701,124 @@ info.append(name, shopName, price);
     button.textContent = "เพิ่ม";
 
     button.onclick = () => {
-      count++;
-      document.getElementById("count").textContent = count;
-    };
+
+  if(cartShopId && cartShopId !== food.shop_id){
+    alert("กรุณาสั่งอาหารครั้งละ 1 ร้าน หากต้องการเปลี่ยนร้าน กรุณาล้างตะกร้าก่อน");
+    return;
+  }
+
+  cartShopId = food.shop_id;
+
+  const existing = cartItems.find(item => item.id === food.id);
+
+  if(existing){
+    existing.quantity++;
+  }else{
+    cartItems.push({
+      id: food.id,
+      shop_id: food.shop_id,
+      item_name: food.item_name,
+      price: Number(food.price),
+      image_url: food.image_url,
+      quantity: 1
+    });
+  }
+
+  updateCart();
+
+alert("เพิ่ม " + food.item_name + " ลงตะกร้าแล้ว");
+};
 
     div.append(media, info, button);
     menu.appendChild(div);
   });
 }
+
+function renderCart(){
+  const details = document.getElementById("cartDetails");
+  const itemsBox = document.getElementById("cartItems");
+  const totalBox = document.getElementById("cartTotal");
+
+  itemsBox.replaceChildren();
+
+  if(cartItems.length === 0){
+    itemsBox.textContent = "ยังไม่มีอาหารในตะกร้า";
+  }
+
+  cartItems.forEach(item => {
+    const row = document.createElement("div");
+    row.style.margin = "12px 0";
+    row.style.padding = "10px";
+    row.style.borderBottom = "1px solid #ddd";
+
+    const name = document.createElement("p");
+    name.textContent = item.item_name;
+
+    const price = document.createElement("p");
+    price.textContent = item.price + " บาท";
+
+    const minus = document.createElement("button");
+    minus.textContent = "−";
+    minus.onclick = () => {
+      item.quantity--;
+
+      if(item.quantity <= 0){
+        cartItems = cartItems.filter(x => x.id !== item.id);
+      }
+
+      updateCart();
+    };
+
+    const quantity = document.createElement("span");
+    quantity.textContent = " " + item.quantity + " ";
+
+    const plus = document.createElement("button");
+    plus.textContent = "+";
+    plus.onclick = () => {
+      item.quantity++;
+      updateCart();
+    };
+
+    row.append(name, price, minus, quantity, plus);
+    itemsBox.appendChild(row);
+  });
+
+  const total = cartItems.reduce(
+    (sum, item) => sum + item.price * item.quantity, 0
+  );
+
+  totalBox.textContent = total;
+}
+
+function updateCart(){
+  count = cartItems.reduce(
+    (sum, item) => sum + item.quantity, 0
+  );
+
+  document.getElementById("count").textContent = count;
+  renderCart();
+
+  if(cartItems.length === 0){
+    cartShopId = null;
+  }
+}
+
+document.getElementById("viewCartButton").onclick = () => {
+  const details = document.getElementById("cartDetails");
+
+  details.style.display =
+    details.style.display === "none" ? "block" : "none";
+
+  renderCart();
+};
+
+document.getElementById("clearCartButton").onclick = () => {
+  if(!confirm("ต้องการล้างตะกร้าทั้งหมดหรือไม่?")) return;
+
+  cartItems = [];
+  cartShopId = null;
+  updateCart();
+};
 
 async function loadCustomerFoods(){
   const menu = document.getElementById("menu");
