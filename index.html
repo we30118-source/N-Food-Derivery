@@ -93,7 +93,7 @@ const SUPABASE_URL="https://iprkiwdklrhndfdphyax.supabase.co";
 const SUPABASE_KEY="sb_publishable_YVVl-TYrH1Jq5bAxTRhMbQ_6oIZa7BR";
 
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-
+alert("Supabase โหลดแล้ว: "+typeof db.auth.signInWithPassword);
 const foods=[
 {name:"ข้าวกะเพราหมู",price:50,emoji:"🍛"},
 {name:"ข้าวผัดหมู",price:45,emoji:"🍚"},
