@@ -440,11 +440,40 @@ async function loadShopMenu(){
     return;
   }
 
-  menuData.forEach(food => {
-    const p = document.createElement("p");
-    p.textContent = food.item_name + " — " + food.price + " บาท";
-    savedMenuList.appendChild(p);
-  });
+  
+menuData.forEach(food => {
+  const row = document.createElement("div");
+
+  const p = document.createElement("p");
+  p.textContent = food.item_name + " — " + food.price + " บาท";
+
+  const statusButton = document.createElement("button");
+  statusButton.textContent = food.is_available
+    ? "🟢 พร้อมขาย"
+    : "🔴 ปิดขาย";
+
+  statusButton.onclick = async function(){
+    const {error} = await db
+      .from("menu_items")
+      .update({is_available: !food.is_available})
+      .eq("id", food.id)
+      .eq("shop_id", shop.id);
+
+    if(error){
+      alert("เปลี่ยนสถานะไม่สำเร็จ: " + error.message);
+      return;
+    }
+
+    food.is_available = !food.is_available;
+    statusButton.textContent = food.is_available
+      ? "🟢 พร้อมขาย"
+      : "🔴 ปิดขาย";
+  };
+
+  row.append(p, statusButton);
+  savedMenuList.appendChild(row);
+});
+
 }
 
 loadShopMenu();
