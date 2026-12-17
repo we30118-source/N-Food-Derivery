@@ -372,6 +372,39 @@ itemDescription.placeholder="รายละเอียดอาหาร";
 const addButton=document.createElement("button");
 addButton.textContent="เพิ่มเมนูอาหาร";
 
+addButton.onclick = async function(){
+
+  const item_name = itemName.value.trim();
+  const price = Number(itemPrice.value);
+  const description = itemDescription.value.trim();
+
+  if(!item_name || !price || price <= 0){
+    alert("กรุณากรอกชื่ออาหารและราคาที่ถูกต้อง");
+    return;
+  }
+
+  const {error} = await db
+    .from("menu_items")
+    .insert({
+      shop_id: shop.id,
+      item_name: item_name,
+      price: price,
+      description: description,
+      is_available: true
+    });
+
+  if(error){
+    alert("บันทึกไม่สำเร็จ: " + error.message);
+    return;
+  }
+
+  alert("เพิ่มเมนูอาหารสำเร็จ!");
+
+  itemName.value = "";
+  itemPrice.value = "";
+  itemDescription.value = "";
+};
+
 card.append(
   menuTitle,
   itemName,
