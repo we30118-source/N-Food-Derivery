@@ -356,6 +356,30 @@ status.textContent=shop.is_open?"สถานะ: เปิดร้าน":"ส
 
 card.append(name,address,phone,status);
 container.appendChild(card);
+const menuTitle=document.createElement("h4");
+menuTitle.textContent="🍽️ จัดการเมนูอาหาร";
+
+const itemName=document.createElement("input");
+itemName.placeholder="ชื่ออาหาร";
+
+const itemPrice=document.createElement("input");
+itemPrice.type="number";
+itemPrice.placeholder="ราคา (บาท)";
+
+const itemDescription=document.createElement("input");
+itemDescription.placeholder="รายละเอียดอาหาร";
+
+const addButton=document.createElement("button");
+addButton.textContent="เพิ่มเมนูอาหาร";
+
+card.append(
+  menuTitle,
+  itemName,
+  itemPrice,
+  itemDescription,
+  addButton
+);
+
 });
 }
 
