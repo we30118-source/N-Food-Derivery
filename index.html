@@ -470,7 +470,69 @@ menuData.forEach(food => {
       : "🔴 ปิดขาย";
   };
 
-  row.append(p, statusButton);
+
+const editButton = document.createElement("button");
+editButton.textContent = "✏️ แก้ไข";
+
+editButton.onclick = async function(){
+  const newName = prompt("ชื่ออาหารใหม่", food.item_name);
+  if(newName === null) return;
+
+  const newPriceText = prompt("ราคาใหม่", food.price);
+  if(newPriceText === null) return;
+
+  const newDescription = prompt("รายละเอียดใหม่", food.description || "");
+  if(newDescription === null) return;
+
+  const newPrice = Number(newPriceText);
+
+  if(!newName.trim() || !Number.isFinite(newPrice) || newPrice <= 0){
+    alert("กรุณากรอกชื่ออาหารและราคาที่ถูกต้อง");
+    return;
+  }
+
+  const {error} = await db
+    .from("menu_items")
+    .update({
+      item_name: newName.trim(),
+      price: newPrice,
+      description: newDescription.trim()
+    })
+    .eq("id", food.id)
+    .eq("shop_id", shop.id);
+
+  if(error){
+    alert("แก้ไขไม่สำเร็จ: " + error.message);
+    return;
+  }
+
+  alert("แก้ไขเมนูสำเร็จ");
+  loadShopMenu();
+};
+
+const deleteButton = document.createElement("button");
+deleteButton.textContent = "🗑️ ลบ";
+
+deleteButton.onclick = async function(){
+  if(!confirm("ยืนยันลบเมนู " + food.item_name + " หรือไม่?")) return;
+
+  const {error} = await db
+    .from("menu_items")
+    .delete()
+    .eq("id", food.id)
+    .eq("shop_id", shop.id);
+
+  if(error){
+    alert("ลบไม่สำเร็จ: " + error.message);
+    return;
+  }
+
+  alert("ลบเมนูสำเร็จ");
+  loadShopMenu();
+};
+
+row.append(p, statusButton, editButton, deleteButton);
+
   savedMenuList.appendChild(row);
 });
 
