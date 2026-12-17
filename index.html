@@ -374,11 +374,14 @@ menu.appendChild(div);
 
 showFoods(foods);
 
-document.getElementById("search").addEventListener("input",e=>{
-showFoods(foods.filter(f=>f.name.includes(e.target.value)));
-});
+const searchBox = document.getElementById("search");
+
+if (searchBox) {
+  searchBox.addEventListener("input", e => {
+    showFoods(foods.filter(f =>
+      f.name.includes(e.target.value)
+    ));
+  });
+}
 
 loadSession();
-</script>
-</body>
-</html>
