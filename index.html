@@ -499,17 +499,20 @@ menuData.forEach(food => {
   const row = document.createElement("div");
 
   const p = document.createElement("p");
-  p.textContent = food.item_name + " — " + food.price + " บาท";
+p.textContent = food.item_name + " — " + food.price + " บาท";
+
+const img = document.createElement("img");
+
 if(food.image_url){
-  const img = document.createElement("img");
   img.src = food.image_url;
   img.style.width = "150px";
   img.style.height = "120px";
   img.style.objectFit = "cover";
   img.style.borderRadius = "10px";
   img.style.display = "block";
-
-  row.appendChild(img);
+  img.alt = food.item_name;
+}else{
+  img.style.display = "none";
 }
   const statusButton = document.createElement("button");
   statusButton.textContent = food.is_available
@@ -595,7 +598,7 @@ deleteButton.onclick = async function(){
   loadShopMenu();
 };
 
-row.append(p, statusButton, editButton, deleteButton);
+row.append(img, p, statusButton, editButton, deleteButton);
 
   savedMenuList.appendChild(row);
 });
