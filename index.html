@@ -4,71 +4,203 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>N Food - สั่งอาหาร</title>
+<title>N FOOD - สั่งอาหาร</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f5f5f5;color:#222}
 header{background:#168b48;color:white;padding:22px 18px;border-radius:0 0 20px 20px}
 header h1{margin:0;font-size:27px}
 header p{margin:8px 0 0}
-main{padding:16px}
-.search{width:100%;padding:14px;border:0;border-radius:12px;font-size:16px}
-h2{font-size:20px;margin-top:24px}
-.food{background:white;padding:14px;border-radius:14px;margin:12px 0;display:flex;gap:12px;align-items:center}
-.food .emoji{font-size:42px}
+main{padding:16px;max-width:600px;margin:auto}
+.panel,.food{background:white;padding:16px;border-radius:14px;margin:12px 0}
+input{width:100%;padding:13px;border:1px solid #ddd;border-radius:9px;font-size:16px;margin:6px 0}
+button{background:#168b48;color:white;border:0;border-radius:9px;padding:11px 15px;font-size:15px;margin:4px;cursor:pointer}
+.secondary{background:#555}
+#message{white-space:pre-wrap;color:#b00020;margin:10px 0}
+#userInfo{color:#168b48}
+.search{border:0}
+.food{display:flex;gap:12px;align-items:center}
+.emoji{font-size:40px}
 .info{flex:1}
 .info h3{margin:0 0 7px}
 .price{color:#168b48;font-weight:bold}
-button{background:#168b48;color:white;border:0;border-radius:9px;padding:10px 14px;font-size:14px}
 .cart{background:#168b48;color:white;padding:16px;border-radius:12px;text-align:center;margin-top:20px}
 </style>
 </head>
 <body>
+
 <header>
 <h1>🍽️ N FOOD</h1>
 <p>อร่อยใกล้บ้าน ส่งถึงหน้าประตู</p>
 <p>📍 ไชยปราการ เชียงใหม่</p>
 </header>
+
 <main>
-<input class="search" placeholder="🔍 ค้นหาอาหารหรือร้านค้า">
+<section class="panel">
+<h2>👤 สมาชิก N FOOD</h2>
+<div id="authForm">
+<input id="email" type="email" placeholder="อีเมล">
+<input id="password" type="password" placeholder="รหัสผ่าน (อย่างน้อย 6 ตัว)">
+<button onclick="signUp()">สมัครสมาชิก</button>
+<button onclick="signIn()">เข้าสู่ระบบ</button>
+</div>
+<div id="userPanel" hidden>
+<p id="userInfo"></p>
+<button class="secondary" onclick="signOut()">ออกจากระบบ</button>
+</div>
+<div id="message"></div>
+</section>
+
+<input class="search" id="search" placeholder="🔍 ค้นหาอาหารหรือร้านค้า">
+
 <h2>🔥 เมนูแนะนำ</h2>
 <div id="menu"></div>
+
 <div class="cart">
 🛒 ตะกร้าของฉัน: <span id="count">0</span> รายการ
 <br><br>
 <button onclick="alert('ระบบสั่งอาหารกำลังพัฒนา')">ดูตะกร้าสินค้า</button>
 </div>
 </main>
+
 <script>
-const foods=[
+const SUPABASE_URL = "https://iprkiwdklrhndfdphyax.supabase.co";
+const SUPABASE_KEY = "sb_publishable_YVVl-TYrH1Jq5bAxTRhMbQ_6oIZa7BR";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const foods = [
 {name:"ข้าวกะเพราหมู",price:50,emoji:"🍛"},
 {name:"ข้าวผัดหมู",price:45,emoji:"🍚"},
 {name:"ก๋วยเตี๋ยวหมู",price:50,emoji:"🍜"},
 {name:"ไก่ทอด",price:40,emoji:"🍗"},
 {name:"ชาเย็น",price:25,emoji:"🧋"}
 ];
-let count=0;
-const menu=document.getElementById("menu");
-function showFoods(list){
-menu.innerHTML="";
-list.forEach(food=>{
-const div=document.createElement("div");
-div.className="food";
-div.innerHTML=`<div class="emoji">${food.emoji}</div>
-<div class="info"><h3>${food.name}</h3>
-<div class="price">${food.price} บาท</div></div>
-<button>เพิ่ม</button>`;
-div.querySelector("button").onclick=()=>{
-count++;
-document.getElementById("count").textContent=count;
-};
-menu.appendChild(div);
-});
+
+let count = 0;
+
+function showMessage(text,color){
+  const el=document.getElementById("message");
+  el.textContent=text;
+  el.style.color=color || "#b00020";
 }
-showFoods(foods);
-document.querySelector(".search").addEventListener("input",e=>{
-showFoods(foods.filter(f=>f.name.includes(e.target.value)));
+
+function getCredentials(){
+  return {
+    email:document.getElementById("email").value.trim(),
+    password:document.getElementById("password").value
+  };
+}
+
+async function signUp(){
+  const {email,password}=getCredentials();
+
+  if(!email || !password){
+    return showMessage("กรุณากรอกอีเมลและรหัสผ่าน");
+  }
+
+  if(password.length<6){
+    return showMessage("รหัสผ่านต้องมีอย่างน้อย 6 ตัว");
+  }
+
+  showMessage("กำลังสมัครสมาชิก...","#168b48");
+
+  const {data,error}=await db.auth.signUp({
+    email,
+    password,
+    options:{
+      emailRedirectTo:window.location.origin + window.location.pathname
+    }
+  });
+
+  if(error) return showMessage(error.message);
+
+  if(data.session){
+    showMessage("สมัครสมาชิกสำเร็จ!","#168b48");
+  }else{
+    showMessage("สมัครสมาชิกสำเร็จ กรุณาเปิดอีเมลเพื่อยืนยันก่อนเข้าสู่ระบบ","#168b48");
+  }
+}
+
+async function signIn(){
+  const {email,password}=getCredentials();
+
+  if(!email || !password){
+    return showMessage("กรุณากรอกอีเมลและรหัสผ่าน");
+  }
+
+  showMessage("กำลังเข้าสู่ระบบ...","#168b48");
+
+  const {error}=await db.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if(error) return showMessage(error.message);
+  showMessage("เข้าสู่ระบบสำเร็จ!","#168b48");
+}
+
+async function signOut(){
+  const {error}=await db.auth.signOut();
+  if(error) return showMessage(error.message);
+  showMessage("ออกจากระบบแล้ว","#168b48");
+}
+
+function updateAuth(session){
+  const loggedIn=!!session;
+
+  document.getElementById("authForm").hidden=loggedIn;
+  document.getElementById("userPanel").hidden=!loggedIn;
+
+  document.getElementById("userInfo").textContent=
+    loggedIn ? "เข้าสู่ระบบด้วย: "+session.user.email : "";
+}
+
+db.auth.onAuthStateChange((event,session)=>{
+  updateAuth(session);
 });
+
+async function loadSession(){
+  const {data}=await db.auth.getSession();
+  updateAuth(data.session);
+}
+
+function showFoods(list){
+  const menu=document.getElementById("menu");
+  menu.innerHTML="";
+
+  list.forEach(food=>{
+    const div=document.createElement("div");
+    div.className="food";
+    div.innerHTML=`
+      <div class="emoji">${food.emoji}</div>
+      <div class="info">
+        <h3>${food.name}</h3>
+        <div class="price">${food.price} บาท</div>
+      </div>
+      <button>เพิ่ม</button>
+    `;
+
+    div.querySelector("button").onclick=()=>{
+      count++;
+      document.getElementById("count").textContent=count;
+    };
+
+    menu.appendChild(div);
+  });
+}
+
+showFoods(foods);
+
+document.getElementById("search").addEventListener("input",e=>{
+  showFoods(foods.filter(f=>f.name.includes(e.target.value)));
+});
+
+loadSession();
 </script>
 </body>
 </html>
