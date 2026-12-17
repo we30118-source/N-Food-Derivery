@@ -146,10 +146,10 @@ if(data.session){
 showMessage("สมัครสมาชิกสำเร็จ","#168b48");
 }else{
 showMessage("สมัครสมาชิกสำเร็จ กรุณายืนยันอีเมลก่อนเข้าสู่ระบบ","#168b48");
-}
+};
 }
 
-async function signIn(){
+window.signIn = async function(){
 const {email,password}=getCredentials();
 if(!email||!password)return showMessage("กรุณากรอกอีเมลและรหัสผ่าน");
 
