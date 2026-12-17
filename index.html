@@ -676,7 +676,12 @@ function showFoods(list){
     price.className = "price";
     price.textContent = food.price + " บาท";
 
-    info.append(name, price);
+    const shopName = document.createElement("div");
+shopName.style.fontSize = "13px";
+shopName.style.color = "#666";
+shopName.textContent = food.shops?.shop_name || "ไม่ระบุชื่อร้าน";
+
+info.append(name, shopName, price);
 
     const button = document.createElement("button");
     button.textContent = "เพิ่ม";
@@ -696,11 +701,15 @@ async function loadCustomerFoods(){
   menu.textContent = "กำลังโหลดเมนูอาหาร...";
 
   const {data, error} = await db
-    .from("menu_items")
-    .select("*")
-    .eq("is_available", true)
-    .order("created_at", {ascending: false});
-
+  .from("menu_items")
+  .select(`
+    *,
+    shops (
+      shop_name
+    )
+  `)
+  .eq("is_available", true)
+  .order("created_at", {ascending: false});
   if(error){
     menu.textContent = "โหลดเมนูไม่สำเร็จ: " + error.message;
     return;
