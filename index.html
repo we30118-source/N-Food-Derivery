@@ -94,7 +94,7 @@ function testLoginButton() {
 <button onclick="alert('ระบบสั่งอาหารกำลังพัฒนา')">ดูตะกร้าสินค้า</button>
 </div>
 </main>
-
+window.TEST_NFOOD = "โหลดสคริปต์หลักแล้ว";
 <script>
 const SUPABASE_URL="https://iprkiwdklrhndfdphyax.supabase.co";
 const SUPABASE_KEY="sb_publishable_YVVl-TYrH1Jq5bAxTRhMbQ_6oIZa7BR";
@@ -198,7 +198,7 @@ window.signIn = async function(){
     showMessage("เกิดข้อผิดพลาด: "+e.message);
   }
 };
-}
+}window.TEST_SIGNIN = "พบฟังก์ชันเข้าสู่ระบบ";
 
 async function signOut(){
 const {error}=await db.auth.signOut();
