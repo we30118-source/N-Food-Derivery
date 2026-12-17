@@ -156,13 +156,34 @@ showMessage("สมัครสมาชิกสำเร็จ กรุณา
 }
 
 window.signIn = async function(){
-const {email,password}=getCredentials();
-if(!email||!password)return showMessage("กรุณากรอกอีเมลและรหัสผ่าน");
+  alert("เริ่มฟังก์ชันเข้าสู่ระบบ");
 
-showMessage("กำลังเข้าสู่ระบบ...","#168b48");
-const {error}=await db.auth.signInWithPassword({email,password});
-if(error)return showMessage(error.message);
-showMessage("เข้าสู่ระบบสำเร็จ!","#168b48");
+  try {
+    const {email,password}=getCredentials();
+
+    if(!email || !password){
+      showMessage("กรุณากรอกอีเมลและรหัสผ่าน");
+      return;
+    }
+
+    showMessage("กำลังเข้าสู่ระบบ...","#168b48");
+
+    const {data,error}=await db.auth.signInWithPassword({
+      email:email,
+      password:password
+    });
+
+    if(error){
+      showMessage("เข้าสู่ระบบไม่สำเร็จ: "+error.message);
+      return;
+    }
+
+    showMessage("เข้าสู่ระบบสำเร็จ!","#168b48");
+
+  } catch(e) {
+    showMessage("เกิดข้อผิดพลาด: "+e.message);
+  }
+};
 }
 
 async function signOut(){
