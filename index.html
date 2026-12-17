@@ -14,24 +14,23 @@ header h1{margin:0;font-size:27px}
 header p{margin:8px 0 0}
 main{padding:16px;max-width:600px;margin:auto}
 .panel,.food{background:white;padding:16px;border-radius:14px;margin:12px 0}
-input{width:100%;padding:13px;border:1px solid #ddd;border-radius:9px;font-size:16px;margin:6px 0}
+input,textarea{width:100%;padding:13px;border:1px solid #ddd;border-radius:9px;font-size:16px;margin:6px 0;font-family:Arial}
 button{background:#168b48;color:white;border:0;border-radius:9px;padding:11px 15px;font-size:15px;margin:4px;cursor:pointer}
 .secondary{background:#555}
 #message{white-space:pre-wrap;color:#b00020;margin:10px 0}
 #userInfo{color:#168b48;overflow-wrap:anywhere}
-.search{border:0}
 .food{display:flex;gap:12px;align-items:center}
 .emoji{font-size:40px}
 .info{flex:1}
 .info h3{margin:0 0 7px}
 .price{color:#168b48;font-weight:bold}
 .cart{background:#168b48;color:white;padding:16px;border-radius:12px;text-align:center;margin-top:20px}
-#profilePanel{display:none}
+#profilePanel,#shopPanel{display:none}
 .small{font-size:13px;color:#666}
+.shopItem{background:#f4f8f5;padding:12px;border-radius:10px;margin:10px 0}
 </style>
 </head>
 <body>
-
 <header>
 <h1>🍽️ N FOOD</h1>
 <p>อร่อยใกล้บ้าน ส่งถึงหน้าประตู</p>
@@ -41,39 +40,43 @@ button{background:#168b48;color:white;border:0;border-radius:9px;padding:11px 15
 <main>
 <section class="panel">
 <h2>👤 สมาชิก N FOOD</h2>
-
 <div id="authForm">
 <input id="email" type="email" placeholder="อีเมล">
 <input id="password" type="password" placeholder="รหัสผ่าน (อย่างน้อย 6 ตัว)">
 <button onclick="signUp()">สมัครสมาชิก</button>
 <button onclick="signIn()">เข้าสู่ระบบ</button>
 </div>
-
 <div id="userPanel" hidden>
 <p id="userInfo"></p>
 <button class="secondary" onclick="signOut()">ออกจากระบบ</button>
 </div>
-
 <div id="message"></div>
 </section>
 
 <section class="panel" id="profilePanel">
 <h2>📝 ข้อมูลส่วนตัว</h2>
 <p class="small">กรุณากรอกชื่อและเบอร์โทรศัพท์ก่อนเริ่มใช้บริการ</p>
-
-<label for="fullName">ชื่อ-นามสกุล</label>
-<input id="fullName" type="text" maxlength="100"
-placeholder="กรอกชื่อ-นามสกุล">
-
-<label for="phone">เบอร์โทรศัพท์</label>
-<input id="phone" type="tel" maxlength="10"
-inputmode="numeric" placeholder="กรอกเบอร์โทรศัพท์ 10 หลัก">
-
+<label>ชื่อ-นามสกุล</label>
+<input id="fullName" type="text" maxlength="100" placeholder="กรอกชื่อ-นามสกุล">
+<label>เบอร์โทรศัพท์</label>
+<input id="phone" type="tel" maxlength="10" inputmode="numeric" placeholder="กรอกเบอร์โทรศัพท์ 10 หลัก">
 <button onclick="saveProfile()">บันทึกข้อมูล</button>
 <p id="profileMessage"></p>
 </section>
 
-<input class="search" id="search" placeholder="🔍 ค้นหาอาหารหรือร้านค้า">
+<section class="panel" id="shopPanel">
+<h2>🏪 สมัครเป็นร้านค้า</h2>
+<p class="small">กรอกข้อมูลร้านค้าของคุณเพื่อเริ่มต้นใช้งาน N FOOD</p>
+<label>ชื่อร้านอาหาร</label>
+<input id="shopName" maxlength="100" placeholder="เช่น ร้านอาหารตามสั่ง">
+<label>ที่อยู่ร้าน</label>
+<textarea id="shopAddress" rows="3" placeholder="บ้านเลขที่ หมู่บ้าน ตำบล อำเภอ"></textarea>
+<label>เบอร์โทรศัพท์ร้าน</label>
+<input id="shopPhone" type="tel" maxlength="10" inputmode="numeric" placeholder="เบอร์โทรศัพท์ 10 หลัก">
+<button onclick="saveShop()">บันทึกร้านค้า</button>
+<p id="shopMessage"></p>
+<div id="myShops"></div>
+</section>
 
 <h2>🔥 เมนูแนะนำ</h2>
 <div id="menu"></div>
@@ -86,15 +89,12 @@ inputmode="numeric" placeholder="กรอกเบอร์โทรศัพ�
 </main>
 
 <script>
-const SUPABASE_URL = "https://iprkiwdklrhndfdphyax.supabase.co";
-const SUPABASE_KEY = "sb_publishable_YVVl-TYrH1Jq5bAxTRhMbQ_6oIZa7BR";
+const SUPABASE_URL="https://iprkiwdklrhndfdphyax.supabase.co";
+const SUPABASE_KEY="sb_publishable_YVVl-TYrH1Jq5bAxTRhMbQ_6oIZa7BR";
 
-const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-const foods = [
+const foods=[
 {name:"ข้าวกะเพราหมู",price:50,emoji:"🍛"},
 {name:"ข้าวผัดหมู",price:45,emoji:"🍚"},
 {name:"ก๋วยเตี๋ยวหมู",price:50,emoji:"🍜"},
@@ -102,223 +102,280 @@ const foods = [
 {name:"ชาเย็น",price:25,emoji:"🧋"}
 ];
 
-let count = 0;
-let currentUser = null;
+let count=0;
+let currentUser=null;
 
 function showMessage(text,color){
-  const el=document.getElementById("message");
-  el.textContent=text;
-  el.style.color=color || "#b00020";
+const el=document.getElementById("message");
+el.textContent=text;
+el.style.color=color||"#b00020";
 }
 
 function showProfileMessage(text,color){
-  const el=document.getElementById("profileMessage");
-  el.textContent=text;
-  el.style.color=color || "#b00020";
+const el=document.getElementById("profileMessage");
+el.textContent=text;
+el.style.color=color||"#b00020";
+}
+
+function showShopMessage(text,color){
+const el=document.getElementById("shopMessage");
+el.textContent=text;
+el.style.color=color||"#b00020";
 }
 
 function getCredentials(){
-  return {
-    email:document.getElementById("email").value.trim(),
-    password:document.getElementById("password").value
-  };
+return {
+email:document.getElementById("email").value.trim(),
+password:document.getElementById("password").value
+};
 }
 
 async function signUp(){
-  const {email,password}=getCredentials();
+const {email,password}=getCredentials();
+if(!email||!password)return showMessage("กรุณากรอกอีเมลและรหัสผ่าน");
+if(password.length<6)return showMessage("รหัสผ่านต้องมีอย่างน้อย 6 ตัว");
 
-  if(!email || !password){
-    return showMessage("กรุณากรอกอีเมลและรหัสผ่าน");
-  }
+showMessage("กำลังสมัครสมาชิก...","#168b48");
+const {data,error}=await db.auth.signUp({
+email,password,
+options:{emailRedirectTo:window.location.origin+window.location.pathname}
+});
+if(error)return showMessage(error.message);
 
-  if(password.length<6){
-    return showMessage("รหัสผ่านต้องมีอย่างน้อย 6 ตัว");
-  }
-
-  showMessage("กำลังสมัครสมาชิก...","#168b48");
-
-  const {data,error}=await db.auth.signUp({
-    email,
-    password,
-    options:{
-      emailRedirectTo:window.location.origin + window.location.pathname
-    }
-  });
-
-  if(error) return showMessage(error.message);
-
-  if(data.session){
-    showMessage("สมัครสมาชิกสำเร็จ","#168b48");
-  }else{
-    showMessage("สมัครสมาชิกสำเร็จ กรุณาเปิดอีเมลเพื่อยืนยันก่อนเข้าสู่ระบบ","#168b48");
-  }
+if(data.session){
+showMessage("สมัครสมาชิกสำเร็จ","#168b48");
+}else{
+showMessage("สมัครสมาชิกสำเร็จ กรุณายืนยันอีเมลก่อนเข้าสู่ระบบ","#168b48");
+}
 }
 
 async function signIn(){
-  const {email,password}=getCredentials();
+const {email,password}=getCredentials();
+if(!email||!password)return showMessage("กรุณากรอกอีเมลและรหัสผ่าน");
 
-  if(!email || !password){
-    return showMessage("กรุณากรอกอีเมลและรหัสผ่าน");
-  }
-
-  showMessage("กำลังเข้าสู่ระบบ...","#168b48");
-
-  const {error}=await db.auth.signInWithPassword({
-    email,
-    password
-  });
-
-  if(error) return showMessage(error.message);
-
-  showMessage("เข้าสู่ระบบสำเร็จ!","#168b48");
+showMessage("กำลังเข้าสู่ระบบ...","#168b48");
+const {error}=await db.auth.signInWithPassword({email,password});
+if(error)return showMessage(error.message);
+showMessage("เข้าสู่ระบบสำเร็จ!","#168b48");
 }
 
 async function signOut(){
-  const {error}=await db.auth.signOut();
-
-  if(error) return showMessage(error.message);
-
-  currentUser=null;
-  updateAuth(null);
-  showMessage("ออกจากระบบแล้ว","#168b48");
+const {error}=await db.auth.signOut();
+if(error)return showMessage(error.message);
+currentUser=null;
+updateAuth(null);
+showMessage("ออกจากระบบแล้ว","#168b48");
 }
 
 function updateAuth(session){
-  const loggedIn=!!session;
+const loggedIn=!!session;
+currentUser=loggedIn?session.user:null;
 
-  currentUser=loggedIn ? session.user : null;
+document.getElementById("authForm").hidden=loggedIn;
+document.getElementById("userPanel").hidden=!loggedIn;
+document.getElementById("userInfo").textContent=
+loggedIn?"เข้าสู่ระบบด้วย: "+session.user.email:"";
 
-  document.getElementById("authForm").hidden=loggedIn;
-  document.getElementById("userPanel").hidden=!loggedIn;
+document.getElementById("profilePanel").style.display=loggedIn?"block":"none";
+document.getElementById("shopPanel").style.display=loggedIn?"block":"none";
 
-  document.getElementById("userInfo").textContent=
-    loggedIn ? "เข้าสู่ระบบด้วย: "+session.user.email : "";
-
-  document.getElementById("profilePanel").style.display=
-    loggedIn ? "block" : "none";
-
-  if(!loggedIn){
-    document.getElementById("fullName").value="";
-    document.getElementById("phone").value="";
-    showProfileMessage("");
-  }
+if(!loggedIn){
+document.getElementById("fullName").value="";
+document.getElementById("phone").value="";
+document.getElementById("shopName").value="";
+document.getElementById("shopAddress").value="";
+document.getElementById("shopPhone").value="";
+document.getElementById("myShops").replaceChildren();
+showProfileMessage("");
+showShopMessage("");
+}
 }
 
 async function loadProfile(user){
-  if(!user) return;
+if(!user)return;
+showProfileMessage("กำลังโหลดข้อมูล...","#168b48");
 
-  showProfileMessage("กำลังโหลดข้อมูล...","#168b48");
+const {data,error}=await db.from("profiles")
+.select("full_name,phone")
+.eq("id",user.id).maybeSingle();
 
-  const {data,error}=await db
-    .from("profiles")
-    .select("full_name,phone")
-    .eq("id",user.id)
-    .maybeSingle();
+if(error)return showProfileMessage("โหลดข้อมูลไม่สำเร็จ: "+error.message);
 
-  if(error){
-    showProfileMessage("โหลดข้อมูลไม่สำเร็จ: "+error.message);
-    return;
-  }
+if(data){
+document.getElementById("fullName").value=data.full_name||"";
+document.getElementById("phone").value=data.phone||"";
+}
 
-  if(data){
-    document.getElementById("fullName").value=data.full_name || "";
-    document.getElementById("phone").value=data.phone || "";
-  }
-
-  if(data && data.full_name && data.phone){
-    showProfileMessage("ข้อมูลสมาชิกครบแล้ว","#168b48");
-  }else{
-    showProfileMessage("กรุณากรอกข้อมูลให้ครบ","#b00020");
-  }
+if(data&&data.full_name&&data.phone){
+showProfileMessage("ข้อมูลสมาชิกครบแล้ว","#168b48");
+}else{
+showProfileMessage("กรุณากรอกข้อมูลให้ครบ");
+}
 }
 
 async function saveProfile(){
-  if(!currentUser){
-    return showProfileMessage("กรุณาเข้าสู่ระบบก่อน");
-  }
+if(!currentUser)return showProfileMessage("กรุณาเข้าสู่ระบบก่อน");
 
-  const fullName=document.getElementById("fullName").value.trim();
-  const phone=document.getElementById("phone").value.trim();
+const fullName=document.getElementById("fullName").value.trim();
+const phone=document.getElementById("phone").value.trim();
 
-  if(!fullName){
-    return showProfileMessage("กรุณากรอกชื่อ-นามสกุล");
-  }
+if(!fullName)return showProfileMessage("กรุณากรอกชื่อ-นามสกุล");
+if(!/^[0-9]{10}$/.test(phone))return showProfileMessage("กรุณากรอกเบอร์โทรศัพท์ 10 หลัก");
 
-  if(!/^[0-9]{10}$/.test(phone)){
-    return showProfileMessage("กรุณากรอกเบอร์โทรศัพท์ 10 หลัก");
-  }
+showProfileMessage("กำลังบันทึก...","#168b48");
 
-  showProfileMessage("กำลังบันทึก...","#168b48");
+const {error}=await db.from("profiles").update({
+full_name:fullName,phone:phone
+}).eq("id",currentUser.id);
 
-  const {error}=await db
-    .from("profiles")
-    .update({
-      full_name:fullName,
-      phone:phone
-    })
-    .eq("id",currentUser.id);
+if(error)return showProfileMessage("บันทึกไม่สำเร็จ: "+error.message);
+showProfileMessage("บันทึกข้อมูลสมาชิกสำเร็จแล้ว","#168b48");
+}
 
-  if(error){
-    return showProfileMessage("บันทึกไม่สำเร็จ: "+error.message);
-  }
+async function saveShop(){
+if(!currentUser)return showShopMessage("กรุณาเข้าสู่ระบบก่อน");
 
-  showProfileMessage("บันทึกข้อมูลสมาชิกสำเร็จแล้ว","#168b48");
+const shopName=document.getElementById("shopName").value.trim();
+const address=document.getElementById("shopAddress").value.trim();
+const phone=document.getElementById("shopPhone").value.trim();
+
+if(!shopName)return showShopMessage("กรุณากรอกชื่อร้าน");
+if(!address)return showShopMessage("กรุณากรอกที่อยู่ร้าน");
+if(!/^[0-9]{10}$/.test(phone))return showShopMessage("กรุณากรอกเบอร์ร้าน 10 หลัก");
+
+showShopMessage("กำลังบันทึกร้านค้า...","#168b48");
+
+const {error}=await db.from("shops").insert({
+owner_id:currentUser.id,
+shop_name:shopName,
+address:address,
+phone:phone,
+is_open:true
+});
+
+if(error)return showShopMessage("บันทึกร้านค้าไม่สำเร็จ: "+error.message);
+
+showShopMessage("ลงทะเบียนร้านค้าสำเร็จแล้ว!","#168b48");
+
+document.getElementById("shopName").value="";
+document.getElementById("shopAddress").value="";
+document.getElementById("shopPhone").value="";
+
+await loadMyShops();
+}
+
+async function loadMyShops(){
+if(!currentUser)return;
+
+const {data,error}=await db.from("shops")
+.select("id,shop_name,address,phone,is_open")
+.eq("owner_id",currentUser.id)
+.order("created_at",{ascending:false});
+
+const container=document.getElementById("myShops");
+container.replaceChildren();
+
+if(error){
+showShopMessage("โหลดร้านค้าไม่สำเร็จ: "+error.message);
+return;
+}
+
+const heading=document.createElement("h3");
+heading.textContent="🏪 ร้านค้าของฉัน";
+container.appendChild(heading);
+
+if(!data||data.length===0){
+const p=document.createElement("p");
+p.className="small";
+p.textContent="คุณยังไม่มีร้านค้า";
+container.appendChild(p);
+return;
+}
+
+data.forEach(shop=>{
+const card=document.createElement("div");
+card.className="shopItem";
+
+const name=document.createElement("strong");
+name.textContent=shop.shop_name;
+
+const address=document.createElement("p");
+address.textContent="ที่อยู่: "+shop.address;
+
+const phone=document.createElement("p");
+phone.textContent="โทร: "+shop.phone;
+
+const status=document.createElement("p");
+status.textContent=shop.is_open?"สถานะ: เปิดร้าน":"สถานะ: ปิดร้าน";
+
+card.append(name,address,phone,status);
+container.appendChild(card);
+});
 }
 
 db.auth.onAuthStateChange((event,session)=>{
-  updateAuth(session);
-
-  if(session){
-    setTimeout(()=>{
-      loadProfile(session.user);
-    },0);
-  }
+updateAuth(session);
+if(session){
+setTimeout(()=>{
+loadProfile(session.user);
+loadMyShops();
+},0);
+}
 });
 
 async function loadSession(){
-  const {data,error}=await db.auth.getSession();
-
-  if(error){
-    showMessage("ตรวจสอบสถานะสมาชิกไม่สำเร็จ");
-    return;
-  }
-
-  updateAuth(data.session);
-
-  if(data.session){
-    await loadProfile(data.session.user);
-  }
+const {data,error}=await db.auth.getSession();
+if(error){
+showMessage("ตรวจสอบสถานะสมาชิกไม่สำเร็จ");
+return;
+}
+updateAuth(data.session);
+if(data.session){
+await loadProfile(data.session.user);
+await loadMyShops();
+}
 }
 
 function showFoods(list){
-  const menu=document.getElementById("menu");
-  menu.innerHTML="";
+const menu=document.getElementById("menu");
+menu.replaceChildren();
 
-  list.forEach(food=>{
-    const div=document.createElement("div");
-    div.className="food";
-    div.innerHTML=`
-      <div class="emoji">${food.emoji}</div>
-      <div class="info">
-        <h3>${food.name}</h3>
-        <div class="price">${food.price} บาท</div>
-      </div>
-      <button>เพิ่ม</button>
-    `;
+list.forEach(food=>{
+const div=document.createElement("div");
+div.className="food";
 
-    div.querySelector("button").onclick=()=>{
-      count++;
-      document.getElementById("count").textContent=count;
-    };
+const emoji=document.createElement("div");
+emoji.className="emoji";
+emoji.textContent=food.emoji;
 
-    menu.appendChild(div);
-  });
+const info=document.createElement("div");
+info.className="info";
+
+const name=document.createElement("h3");
+name.textContent=food.name;
+
+const price=document.createElement("div");
+price.className="price";
+price.textContent=food.price+" บาท";
+
+info.append(name,price);
+
+const button=document.createElement("button");
+button.textContent="เพิ่ม";
+button.onclick=()=>{
+count++;
+document.getElementById("count").textContent=count;
+};
+
+div.append(emoji,info,button);
+menu.appendChild(div);
+});
 }
 
 showFoods(foods);
 
 document.getElementById("search").addEventListener("input",e=>{
-  showFoods(foods.filter(f=>f.name.includes(e.target.value)));
+showFoods(foods.filter(f=>f.name.includes(e.target.value)));
 });
 
 loadSession();
