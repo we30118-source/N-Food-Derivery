@@ -633,53 +633,97 @@ await loadMyShops();
 }
 }
 
+
+let customerFoods = [];
+
 function showFoods(list){
-const menu=document.getElementById("menu");
-menu.replaceChildren();
+  const menu = document.getElementById("menu");
+  menu.replaceChildren();
 
-list.forEach(food=>{
-const div=document.createElement("div");
-div.className="food";
+  if(list.length === 0){
+    menu.textContent = "ยังไม่มีอาหารที่เปิดขาย";
+    return;
+  }
 
-const emoji=document.createElement("div");
-emoji.className="emoji";
-emoji.textContent=food.emoji;
+  list.forEach(food => {
+    const div = document.createElement("div");
+    div.className = "food";
 
-const info=document.createElement("div");
-info.className="info";
+    const media = document.createElement("div");
+    media.className = "emoji";
 
-const name=document.createElement("h3");
-name.textContent=food.name;
+    if(food.image_url){
+      const img = document.createElement("img");
+      img.src = food.image_url;
+      img.alt = food.item_name;
+      img.style.width = "100px";
+      img.style.height = "90px";
+      img.style.objectFit = "cover";
+      img.style.borderRadius = "10px";
 
-const price=document.createElement("div");
-price.className="price";
-price.textContent=food.price+" บาท";
+      media.appendChild(img);
+    }else{
+      media.textContent = "🍽️";
+    }
 
-info.append(name,price);
+    const info = document.createElement("div");
+    info.className = "info";
 
-const button=document.createElement("button");
-button.textContent="เพิ่ม";
-button.onclick=()=>{
-count++;
-document.getElementById("count").textContent=count;
-};
+    const name = document.createElement("h3");
+    name.textContent = food.item_name;
 
-div.append(emoji,info,button);
-menu.appendChild(div);
-});
+    const price = document.createElement("div");
+    price.className = "price";
+    price.textContent = food.price + " บาท";
+
+    info.append(name, price);
+
+    const button = document.createElement("button");
+    button.textContent = "เพิ่ม";
+
+    button.onclick = () => {
+      count++;
+      document.getElementById("count").textContent = count;
+    };
+
+    div.append(media, info, button);
+    menu.appendChild(div);
+  });
 }
 
-showFoods(foods);
+async function loadCustomerFoods(){
+  const menu = document.getElementById("menu");
+  menu.textContent = "กำลังโหลดเมนูอาหาร...";
+
+  const {data, error} = await db
+    .from("menu_items")
+    .select("*")
+    .eq("is_available", true)
+    .order("created_at", {ascending: false});
+
+  if(error){
+    menu.textContent = "โหลดเมนูไม่สำเร็จ: " + error.message;
+    return;
+  }
+
+  customerFoods = data || [];
+  showFoods(customerFoods);
+}
 
 const searchBox = document.getElementById("search");
 
-if (searchBox) {
+if(searchBox){
   searchBox.addEventListener("input", e => {
-    showFoods(foods.filter(f =>
-      f.name.includes(e.target.value)
+    const keyword = e.target.value.trim().toLowerCase();
+
+    showFoods(customerFoods.filter(food =>
+      food.item_name.toLowerCase().includes(keyword)
     ));
   });
 }
+
+loadCustomerFoods();
+
 console.log("TEST N FOOD:", window.TEST_NFOOD);
 console.log("TEST SIGNIN:", typeof window.signIn);
 alert("ถึงจุดตรวจที่ 1");
