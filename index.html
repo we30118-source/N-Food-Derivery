@@ -1476,7 +1476,8 @@ alert("ตรวจไรเดอร์: " + (currentUser ? currentUser.id : "�
     riderPanel.style.display = "none";
     console.error("Rider profile error:", profileError.message);
     return;
-  }
+ }
+alert("ข้อมูลสิทธิ์ไรเดอร์: " + JSON.stringify(profile));
 console.log("RIDER PROFILE:", profile);
 console.log("RIDER ERROR:", profileError);
   if(profile.role !== "rider"){
