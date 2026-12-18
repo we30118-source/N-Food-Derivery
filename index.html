@@ -1198,7 +1198,19 @@ document.getElementById("pickLocationButton")
     const status = document.getElementById("locationStatus");
 
     mapBox.style.display = "block";
+if(!currentLocationButton){
+  currentLocationButton = document.createElement("button");
+  currentLocationButton.textContent = "📍 กลับมาตำแหน่งปัจจุบัน";
+  currentLocationButton.type = "button";
+  currentLocationButton.style.cssText =
+    "width:100%;padding:12px;margin:10px 0;background:#168b48;color:white;border:0;border-radius:8px;";
 
+  mapBox.parentNode.insertBefore(currentLocationButton, mapBox);
+
+  currentLocationButton.onclick = function(){
+    document.getElementById("pickLocationButton").click();
+  };
+}
     if(!navigator.geolocation){
       status.textContent = "โทรศัพท์ไม่รองรับ GPS";
       return;
