@@ -719,11 +719,12 @@ async function loadShopOrders(){
     number.textContent = "เลขที่ออเดอร์: " + order.id;
 
     const statusNames = {
-      pending: "รอร้านรับออเดอร์",
-      accepted: "ร้านรับออเดอร์แล้ว",
-      preparing: "กำลังเตรียมอาหาร",
-      ready: "อาหารพร้อมส่ง"
-    };
+  pending: "รอร้านรับออเดอร์",
+  accepted: "ร้านรับออเดอร์แล้ว",
+  preparing: "กำลังเตรียมอาหาร",
+  ready: "อาหารพร้อมส่ง",
+  delivered: "จัดส่งสำเร็จ"
+};
 
     const status = document.createElement("p");
     status.textContent =
