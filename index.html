@@ -1404,48 +1404,6 @@ if(index < steps.length - 1){
       (order.payment_method === "cash" ? "เงินสด" : "โอนเงิน");
 
     
-    // ปุ่มยืนยันว่าได้รับอาหารแล้ว
-    if(order.status === "ready"){
-
-      const confirmButton = document.createElement("button");
-      confirmButton.textContent = "ฉันได้รับอาหารแล้ว";
-
-      confirmButton.onclick = async function(){
-
-        if(!confirm("ยืนยันว่าได้รับอาหารเรียบร้อยแล้วใช่ไหม?")) return;
-
-        confirmButton.disabled = true;
-        confirmButton.textContent = "กำลังบันทึก...";
-
-        const {data, error} = await db
-          .from("orders")
-          .update({status: "completed"})
-          .eq("id", order.id)
-          .eq("customer_id", currentUser.id)
-          .eq("status", "ready")
-          .select("id")
-          .maybeSingle();
-
-        if(error){
-          alert("บันทึกไม่สำเร็จ: " + error.message + "\nรายละเอียด: " + JSON.stringify(error));
-          confirmButton.disabled = false;
-          confirmButton.textContent = "ฉันได้รับอาหารแล้ว";
-          return;
-        }
-
-        if(!data){
-          alert("ไม่พบคำสั่งซื้อที่สามารถยืนยันได้");
-          loadMyOrders();
-          return;
-        }
-
-        alert("ยืนยันรับอาหารสำเร็จ ขอบคุณที่ใช้บริการ N FOOD");
-        loadMyOrders();
-      };
-
-      box.appendChild(confirmButton);
-    }
-
     box.append(title, orderNumber, copyButton, orderDate, status, progress, items, total, payment);
 if(order.status === "completed" || order.status === "cancelled"){
   historyList.appendChild(box);
