@@ -1136,7 +1136,8 @@ if(checkoutButton){
 }
 
 // ===== ระบบติดตามคำสั่งซื้อของลูกค้า =====
-
+let previousOrderStatuses = {};
+let hasLoadedOrderStatuses = false;
 async function loadMyOrders(){
 
   const orderList = document.getElementById("myOrderList");
