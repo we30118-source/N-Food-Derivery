@@ -1742,9 +1742,9 @@ riderHistory.replaceChildren();
     order => order.status === "ready" && !order.rider_id
   );
 
-  const mine = orders.filter(
-  order => order.rider_id === currentUser.id &&
-           order.status === "delivering"
+  const mine=orders.filter(order=>
+  order.rider_id===currentUser.id &&
+  ["assigned","delivering"].includes(order.status)
 );
 
 const history = orders.filter(
