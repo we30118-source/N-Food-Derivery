@@ -2131,6 +2131,8 @@ calculateDeliveryRoutes();
     riderMap.invalidateSize();
   }, 300);
 }
+  if(order.status==="delivering"){
+
   const doneButton = document.createElement("button");
   doneButton.textContent = "📦 ส่งอาหารสำเร็จ";
 
@@ -2157,7 +2159,8 @@ calculateDeliveryRoutes();
     await loadRiderOrders();
   };
 
-  myRiderOrders.appendChild(doneButton);
+  box.appendChild(doneButton);
+}
 }
 
 });
