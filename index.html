@@ -1132,6 +1132,103 @@ if(checkoutButton){
   };
 }
 
+// ===== ระบบติดตามคำสั่งซื้อของลูกค้า =====
+
+async function loadMyOrders(){
+
+  const orderList = document.getElementById("myOrderList");
+  if(!orderList) return;
+
+  if(!currentUser){
+    orderList.textContent = "กรุณาเข้าสู่ระบบเพื่อดูคำสั่งซื้อ";
+    return;
+  }
+
+  orderList.textContent = "กำลังโหลดคำสั่งซื้อ...";
+
+  const {data: orders, error} = await db
+    .from("orders")
+    .select(`
+      id,
+      shop_id,
+      total_amount,
+      payment_method,
+      status,
+      created_at,
+      order_items (
+        item_name,
+        quantity,
+        unit_price
+      )
+    `)
+    .eq("customer_id", currentUser.id)
+    .order("created_at", {ascending:false});
+
+  if(error){
+    orderList.textContent =
+      "โหลดคำสั่งซื้อไม่สำเร็จ: " + error.message;
+    return;
+  }
+
+  orderList.replaceChildren();
+
+  if(!orders || orders.length === 0){
+    orderList.textContent = "ยังไม่มีคำสั่งซื้อ";
+    return;
+  }
+
+  orders.forEach(order => {
+
+    const box = document.createElement("div");
+    box.className = "shopItem";
+    box.style.marginBottom = "15px";
+    box.style.padding = "12px";
+    box.style.border = "1px solid #ddd";
+    box.style.borderRadius = "10px";
+
+    const statusNames = {
+      pending: "รอร้านรับออเดอร์",
+      accepted: "ร้านรับออเดอร์แล้ว",
+      preparing: "กำลังเตรียมอาหาร",
+      ready: "อาหารพร้อมส่ง"
+    };
+
+    const title = document.createElement("h4");
+    title.textContent = "📦 คำสั่งซื้อ";
+
+    const status = document.createElement("p");
+    status.textContent =
+      "สถานะ: " + (statusNames[order.status] || order.status);
+
+    const items = document.createElement("div");
+
+    (order.order_items || []).forEach(item => {
+      const p = document.createElement("p");
+      p.textContent =
+        item.item_name + " x " + item.quantity +
+        " = " + item.unit_price * item.quantity + " บาท";
+      items.appendChild(p);
+    });
+
+    const total = document.createElement("strong");
+    total.textContent = "ยอดรวม: " + order.total_amount + " บาท";
+
+    const payment = document.createElement("p");
+    payment.textContent =
+      "ชำระเงิน: " +
+      (order.payment_method === "cash" ? "เงินสด" : "โอนเงิน");
+
+    box.append(title, status, items, total, payment);
+    orderList.appendChild(box);
+  });
+}
+
+// โหลดรายการเมื่อเปิดหน้า
+loadMyOrders();
+
+// โหลดซ้ำทุก 10 วินาที
+setInterval(loadMyOrders, 10000);
+
 console.log("TEST N FOOD:", window.TEST_NFOOD);
 console.log("TEST SIGNIN:", typeof window.signIn);
 alert("ถึงจุดตรวจที่ 1");
