@@ -655,6 +655,148 @@ row.append(img, p, statusButton, editButton, deleteButton);
 
 loadShopMenu();
 
+// ===== ระบบจัดการคำสั่งซื้อของร้าน =====
+
+const orderTitle = document.createElement("h4");
+orderTitle.textContent = "🛎️ คำสั่งซื้อของร้าน";
+
+const orderList = document.createElement("div");
+orderList.textContent = "กำลังโหลดคำสั่งซื้อ...";
+
+const reloadOrdersButton = document.createElement("button");
+reloadOrdersButton.textContent = "🔄 โหลดคำสั่งซื้อใหม่";
+
+card.append(orderTitle, reloadOrdersButton, orderList);
+
+async function loadShopOrders(){
+
+  orderList.textContent = "กำลังโหลดคำสั่งซื้อ...";
+
+  const {data: orders, error} = await db
+    .from("orders")
+    .select(`
+      id,
+      delivery_address,
+      total_amount,
+      payment_method,
+      status,
+      created_at,
+      order_items (
+        item_name,
+        quantity,
+        unit_price
+      )
+    `)
+    .eq("shop_id", shop.id)
+    .order("created_at", {ascending: false});
+
+  if(error){
+    orderList.textContent =
+      "โหลดคำสั่งซื้อไม่สำเร็จ: " + error.message;
+    return;
+  }
+
+  orderList.replaceChildren();
+
+  if(!orders || orders.length === 0){
+    orderList.textContent = "ยังไม่มีคำสั่งซื้อ";
+    return;
+  }
+
+  orders.forEach(order => {
+
+    const box = document.createElement("div");
+    box.className = "shopItem";
+
+    const number = document.createElement("p");
+    number.textContent = "เลขที่ออเดอร์: " + order.id;
+
+    const statusNames = {
+      pending: "รอร้านรับออเดอร์",
+      accepted: "ร้านรับออเดอร์แล้ว",
+      preparing: "กำลังเตรียมอาหาร",
+      ready: "อาหารพร้อมส่ง"
+    };
+
+    const status = document.createElement("p");
+    status.textContent =
+      "สถานะ: " + (statusNames[order.status] || order.status);
+
+    const address = document.createElement("p");
+    address.textContent =
+      "ที่อยู่จัดส่ง: " + order.delivery_address;
+
+    const payment = document.createElement("p");
+    payment.textContent =
+      "ชำระเงิน: " +
+      (order.payment_method === "cash" ? "เงินสด" : "โอนเงิน");
+
+    const items = document.createElement("div");
+
+    (order.order_items || []).forEach(item => {
+      const p = document.createElement("p");
+      p.textContent =
+        item.item_name + " x " + item.quantity +
+        " = " + (item.unit_price * item.quantity) + " บาท";
+      items.appendChild(p);
+    });
+
+    const total = document.createElement("strong");
+    total.textContent = "ยอดรวม " + order.total_amount + " บาท";
+
+    box.append(number, status, address, payment, items, total);
+
+    let nextStatus = null;
+    let buttonText = "";
+
+    if(order.status === "pending"){
+      nextStatus = "accepted";
+      buttonText = "รับออเดอร์";
+    }else if(order.status === "accepted"){
+      nextStatus = "preparing";
+      buttonText = "เริ่มเตรียมอาหาร";
+    }else if(order.status === "preparing"){
+      nextStatus = "ready";
+      buttonText = "อาหารพร้อมส่ง";
+    }
+
+    if(nextStatus){
+      const actionButton = document.createElement("button");
+      actionButton.textContent = buttonText;
+
+      actionButton.onclick = async function(){
+
+        actionButton.disabled = true;
+        actionButton.textContent = "กำลังบันทึก...";
+
+        const {error} = await db
+          .from("orders")
+          .update({status: nextStatus})
+          .eq("id", order.id)
+          .eq("shop_id", shop.id);
+
+        if(error){
+          alert("เปลี่ยนสถานะไม่สำเร็จ: " + error.message);
+          actionButton.disabled = false;
+          actionButton.textContent = buttonText;
+          return;
+        }
+
+        alert("เปลี่ยนสถานะออเดอร์สำเร็จ");
+        loadShopOrders();
+      };
+
+      box.appendChild(actionButton);
+    }
+
+    orderList.appendChild(box);
+  });
+}
+
+reloadOrdersButton.onclick = loadShopOrders;
+
+loadShopOrders();
+
 });
 }
 
