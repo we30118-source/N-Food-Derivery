@@ -1575,8 +1575,10 @@ console.log("RIDER ERROR:", profileError);
       delivery_address,
       total_amount,
       status,
-      rider_id,
-      created_at
+            rider_id,
+      created_at,
+      latitude,
+      longitude
     `)
     .or("and(status.eq.ready,rider_id.is.null),rider_id.eq." + currentUser.id)
     .order("created_at", {ascending:false});
