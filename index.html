@@ -1516,8 +1516,14 @@ riderHistory.replaceChildren();
   );
 
   const mine = orders.filter(
-    order => order.rider_id === currentUser.id
-  );
+  order => order.rider_id === currentUser.id &&
+           order.status === "delivering"
+);
+
+const history = orders.filter(
+  order => order.rider_id === currentUser.id &&
+           order.status === "completed"
+);
 
   if(available.length === 0){
     availableOrders.textContent = "ยังไม่มีงานรอรับ";
