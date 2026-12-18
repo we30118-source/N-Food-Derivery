@@ -1582,7 +1582,39 @@ console.log("RIDER ERROR:", profileError);
       " | ยอดรวม: " + order.total_amount + " บาท";
 
     myRiderOrders.appendChild(box);
-  });
+
+if(order.status === "delivering"){
+
+  const doneButton = document.createElement("button");
+  doneButton.textContent = "📦 ส่งอาหารสำเร็จ";
+
+  doneButton.onclick = async function(){
+
+    if(!confirm("ยืนยันว่าจัดส่งอาหารถึงลูกค้าแล้ว?")) return;
+
+    doneButton.disabled = true;
+    doneButton.textContent = "กำลังบันทึก...";
+
+    const {data, error} = await db.rpc(
+      "complete_delivery",
+      {p_order_id: order.id}
+    );
+
+    if(error){
+      alert("บันทึกไม่สำเร็จ: " + error.message);
+    }else if(data === true){
+      alert("ยืนยันส่งอาหารสำเร็จแล้ว!");
+    }else{
+      alert("ไม่สามารถเปลี่ยนสถานะได้");
+    }
+
+    await loadRiderOrders();
+  };
+
+  myRiderOrders.appendChild(doneButton);
+}
+
+});
 }
 
 // โหลดรายการเมื่อเปิดหน้า
