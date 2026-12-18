@@ -1622,6 +1622,26 @@ if(order.status === "delivering"){
 }
 
 });
+
+// เพิ่มประวัติการจัดส่งตรงนี้
+if(history.length === 0){
+  riderHistory.textContent = "ยังไม่มีประวัติการจัดส่ง";
+}
+
+history.forEach(order => {
+  const box = document.createElement("div");
+  box.style.padding = "12px";
+  box.style.border = "1px solid #168b48";
+  box.style.marginBottom = "10px";
+
+  box.textContent =
+    "คำสั่งซื้อ: " + order.id +
+    " | ส่งสำเร็จแล้ว" +
+    " | ยอดรวม: " + order.total_amount + " บาท";
+
+  riderHistory.appendChild(box);
+});
+
 }
 
 // โหลดรายการเมื่อเปิดหน้า
