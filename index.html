@@ -1430,7 +1430,7 @@ const riderHistory = document.getElementById("riderHistory");
     .select("role")
     .eq("id", currentUser.id)
     .single();
-alert("อ่านเสร็จ: " + JSON.stringify({profile, profileError}));
+
   if(profileError){
     riderPanel.style.display = "none";
     console.error("Rider profile error:", profileError.message);
