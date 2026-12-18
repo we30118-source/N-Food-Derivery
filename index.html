@@ -1883,7 +1883,127 @@ if(order.latitude != null && order.longitude != null){
   ).addTo(riderMap)
    .bindPopup("📍 บ้านลูกค้า")
    .openPopup();
+// ===== คำนวณระยะทางและเวลา =====
 
+const routeInfo = document.createElement("div");
+routeInfo.style.cssText =
+  "padding:12px;margin:10px 0;background:#f1f8f3;border-radius:8px;line-height:1.8;";
+
+routeInfo.textContent = "กำลังคำนวณระยะทางและเวลา...";
+box.appendChild(routeInfo);
+
+async function getRoadRoute(lat1, lng1, lat2, lng2){
+
+  const url =
+    "https://router.project-osrm.org/route/v1/driving/" +
+    lng1 + "," + lat1 + ";" +
+    lng2 + "," + lat2 +
+    "?overview=full&geometries=geojson";
+
+  const response = await fetch(url);
+  const result = await response.json();
+
+  if(!result.routes || !result.routes.length){
+    throw new Error("ไม่พบเส้นทาง");
+  }
+
+  return result.routes[0];
+}
+
+function formatRoute(route){
+  const km = (route.distance / 1000).toFixed(1);
+  const minutes = Math.round(route.duration / 60);
+  return km + " กม. / ประมาณ " + minutes + " นาที";
+}
+
+async function calculateDeliveryRoutes(){
+
+  const shop = order.shops;
+
+  if(!shop || shop.latitude == null || shop.longitude == null){
+    routeInfo.textContent = "ไม่พบพิกัดร้านอาหาร";
+    return;
+  }
+
+  try{
+
+    // ร้านอาหารไปบ้านลูกค้า
+    const shopToCustomer = await getRoadRoute(
+      shop.latitude,
+      shop.longitude,
+      order.latitude,
+      order.longitude
+    );
+
+    const shopLine = L.polyline(
+      shopToCustomer.geometry.coordinates.map(
+        point => [point[1], point[0]]
+      ),
+      {color:"#168b48",weight:5}
+    ).addTo(riderMap);
+
+    routeInfo.textContent =
+      "🏪 ร้าน → 🏠 ลูกค้า: " +
+      formatRoute(shopToCustomer);
+
+    // ไรเดอร์ไปยังร้านอาหาร
+    navigator.geolocation.getCurrentPosition(
+      async function(position){
+
+        try{
+
+          const riderLat = position.coords.latitude;
+          const riderLng = position.coords.longitude;
+
+          L.marker([riderLat,riderLng])
+            .addTo(riderMap)
+            .bindPopup("🏍️ ตำแหน่งไรเดอร์");
+
+          const riderToShop = await getRoadRoute(
+            riderLat,
+            riderLng,
+            shop.latitude,
+            shop.longitude
+          );
+
+          L.polyline(
+            riderToShop.geometry.coordinates.map(
+              point => [point[1],point[0]]
+            ),
+            {color:"#e68a16",weight:5}
+          ).addTo(riderMap);
+
+          routeInfo.textContent =
+            "🏍️ ไรเดอร์ → 🏪 ร้าน: " +
+            formatRoute(riderToShop) +
+            "\n🏪 ร้าน → 🏠 ลูกค้า: " +
+            formatRoute(shopToCustomer);
+
+          const bounds = L.latLngBounds(
+            shopLine.getLatLngs()
+          );
+
+          bounds.extend([riderLat,riderLng]);
+          riderMap.fitBounds(bounds,{padding:[25,25]});
+
+        }catch(error){
+          routeInfo.textContent +=
+            "\nไม่สามารถคำนวณเส้นทางไรเดอร์ได้";
+        }
+      },
+      function(){
+        routeInfo.textContent +=
+          "\nกรุณาอนุญาต GPS เพื่อคำนวณเส้นทางไรเดอร์";
+      },
+      {enableHighAccuracy:true,timeout:15000}
+    );
+
+  }catch(error){
+    routeInfo.textContent = "คำนวณเส้นทางไม่สำเร็จ กรุณาลองใหม่";
+  }
+}
+
+calculateDeliveryRoutes();
   setTimeout(function(){
     riderMap.invalidateSize();
   }, 300);
