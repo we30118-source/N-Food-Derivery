@@ -279,6 +279,9 @@ window.signIn = async function(){
 
     showMessage("เข้าสู่ระบบสำเร็จ!","#168b48");
 
+currentUser = data.user;
+await loadProfile(data.user);
+await loadRiderOrders();
   } catch(e) {
     showMessage("เกิดข้อผิดพลาด: "+e.message);
   }
