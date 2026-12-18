@@ -1204,7 +1204,25 @@ orderList.append(
     orderList.textContent = "ยังไม่มีคำสั่งซื้อ";
     return;
   }
+orders.forEach(order => {
+  const oldStatus = previousOrderStatuses[order.id];
 
+  if(
+    hasLoadedOrderStatuses &&
+    oldStatus &&
+    oldStatus !== order.status
+  ){
+    alert(
+      "🔔 แจ้งเตือน N FOOD\n" +
+      "คำสั่งซื้อของคุณ\n" +
+      (statusMessages[order.status] || order.status)
+    );
+  }
+
+  previousOrderStatuses[order.id] = order.status;
+});
+
+hasLoadedOrderStatuses = true;
   orders.forEach(order => {
 
     const box = document.createElement("div");
