@@ -1266,17 +1266,43 @@ if(order.status === "cancelled"){
   progress.textContent = "❌ คำสั่งซื้อนี้ถูกยกเลิก";
 }else{
   steps.forEach((step, index) => {
-    const line = document.createElement("p");
 
-    line.textContent =
-      (index <= currentStep ? "🟢 " : "⚪ ") +
-      step[1];
+  const item = document.createElement("div");
+  item.style.display = "flex";
+  item.style.alignItems = "center";
+  item.style.gap = "10px";
+  item.style.margin = "10px 0";
 
-    line.style.margin = "8px 0";
-    line.style.fontSize = "14px";
+  const circle = document.createElement("div");
+  circle.textContent = index + 1;
+  circle.style.width = "28px";
+  circle.style.height = "28px";
+  circle.style.minWidth = "28px";
+  circle.style.borderRadius = "50%";
+  circle.style.display = "flex";
+  circle.style.alignItems = "center";
+  circle.style.justifyContent = "center";
+  circle.style.fontWeight = "bold";
 
-    progress.appendChild(line);
-  });
+  const label = document.createElement("span");
+  label.textContent = step[1];
+  label.style.fontSize = "14px";
+
+  if(index <= currentStep){
+    circle.style.background = "#168b48";
+    circle.style.color = "white";
+    label.style.color = "#168b48";
+    label.style.fontWeight = "bold";
+  }else{
+    circle.style.background = "#ddd";
+    circle.style.color = "#666";
+    label.style.color = "#888";
+  }
+
+  item.append(circle, label);
+  progress.appendChild(item);
+
+});
 }
     const items = document.createElement("div");
 
