@@ -1174,7 +1174,21 @@ async function loadMyOrders(){
   }
 
   orderList.replaceChildren();
+const activeTitle = document.createElement("h3");
+activeTitle.textContent = "🛵 คำสั่งซื้อที่กำลังดำเนินการ";
 
+const historyTitle = document.createElement("h3");
+historyTitle.textContent = "📚 ประวัติคำสั่งซื้อ";
+
+const activeList = document.createElement("div");
+const historyList = document.createElement("div");
+
+orderList.append(
+  activeTitle,
+  activeList,
+  historyTitle,
+  historyList
+);
   if(!orders || orders.length === 0){
     orderList.textContent = "ยังไม่มีคำสั่งซื้อ";
     return;
@@ -1268,7 +1282,12 @@ async function loadMyOrders(){
     }
 
     box.append(title, status, items, total, payment);
-    orderList.appendChild(box);
+
+if(order.status === "completed" || order.status === "cancelled"){
+  historyList.appendChild(box);
+}else{
+  activeList.appendChild(box);
+}
 
   });
 }
