@@ -1424,7 +1424,7 @@ async function loadRiderOrders(){
 const riderHistory = document.getElementById("riderHistory");
 
   if(!riderPanel || !currentUser) return;
-alert("กำลังอ่านตาราง profiles");
+
   const {data: profile, error: profileError} = await db
     .from("profiles")
     .select("role")
