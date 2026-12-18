@@ -854,8 +854,9 @@ return;
 }
 updateAuth(data.session);
 if(data.session){
-await loadProfile(data.session.user);
-await loadMyShops();
+  await loadProfile(data.session.user);
+  await loadMyShops();
+  await loadRiderOrders();
 }
 }
 
