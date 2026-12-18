@@ -1261,7 +1261,18 @@ const steps = [
 const currentStep = steps.findIndex(
   step => step[0] === order.status
 );
+const percent = document.createElement("p");
 
+const progressPercent = order.status === "cancelled"
+  ? 0
+  : Math.round((currentStep / (steps.length - 1)) * 100);
+
+percent.textContent = "ความคืบหน้า " + progressPercent + "%";
+percent.style.fontWeight = "bold";
+percent.style.color = "#168b48";
+percent.style.textAlign = "center";
+
+progress.appendChild(percent);
 if(order.status === "cancelled"){
   progress.textContent = "❌ คำสั่งซื้อนี้ถูกยกเลิก";
 }else{
@@ -1300,7 +1311,18 @@ if(order.status === "cancelled"){
   }
 
   item.append(circle, label);
-  progress.appendChild(item);
+progress.appendChild(item);
+
+if(index < steps.length - 1){
+  const connector = document.createElement("div");
+  connector.style.width = "4px";
+  connector.style.height = "12px";
+  connector.style.marginLeft = "12px";
+  connector.style.background =
+    index < currentStep ? "#168b48" : "#ddd";
+
+  progress.appendChild(connector);
+}
 
 });
 }
