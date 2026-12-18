@@ -1510,7 +1510,7 @@ console.log("RIDER ERROR:", profileError);
 
   availableOrders.replaceChildren();
   myRiderOrders.replaceChildren();
-
+riderHistory.replaceChildren();
   const available = orders.filter(
     order => order.status === "ready" && !order.rider_id
   );
