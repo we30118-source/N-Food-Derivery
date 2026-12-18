@@ -723,7 +723,7 @@ async function loadShopOrders(){
   accepted: "ร้านรับออเดอร์แล้ว",
   preparing: "กำลังเตรียมอาหาร",
   ready: "อาหารพร้อมส่ง",
-  delivered: "จัดส่งสำเร็จ"
+  completed: "จัดส่งสำเร็จ"
 };
 
     const status = document.createElement("p");
@@ -1235,7 +1235,7 @@ async function loadMyOrders(){
 
         const {data, error} = await db
           .from("orders")
-          .update({status: "delivered"})
+          .update({status: "completed"})
           .eq("id", order.id)
           .eq("customer_id", currentUser.id)
           .eq("status", "ready")
