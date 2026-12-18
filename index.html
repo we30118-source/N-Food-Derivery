@@ -1175,6 +1175,16 @@ async function loadMyOrders(){
   }
 
   orderList.replaceChildren();
+
+const statusMessages = {
+  pending: "รอร้านรับออเดอร์",
+  accepted: "ร้านรับออเดอร์แล้ว",
+  preparing: "ร้านกำลังเตรียมอาหาร",
+  ready: "อาหารพร้อมส่งแล้ว",
+  delivering: "กำลังจัดส่งอาหาร",
+  completed: "จัดส่งสำเร็จแล้ว",
+  cancelled: "คำสั่งซื้อถูกยกเลิก"
+};
 const activeTitle = document.createElement("h3");
 activeTitle.textContent = "🛵 คำสั่งซื้อที่กำลังดำเนินการ";
 
