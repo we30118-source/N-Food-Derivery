@@ -1245,7 +1245,7 @@ async function loadMyOrders(){
           .maybeSingle();
 
         if(error){
-          alert("บันทึกไม่สำเร็จ: " + error.message);
+          alert("บันทึกไม่สำเร็จ: " + error.message + "\nรายละเอียด: " + JSON.stringify(error));
           confirmButton.disabled = false;
           confirmButton.textContent = "ฉันได้รับอาหารแล้ว";
           return;
