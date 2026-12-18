@@ -1179,7 +1179,95 @@ if(checkoutButton){
     checkoutButton.textContent = "ยืนยันสั่งซื้อ";
   };
 }
+// ===== ระบบเลือกตำแหน่ง GPS สำหรับจัดส่ง =====
 
+let deliveryLatitude = null;
+let deliveryLongitude = null;
+let deliveryMap = null;
+let deliveryMarker = null;
+
+document.getElementById("pickLocationButton")
+  .onclick = function(){
+
+    const mapBox = document.getElementById("deliveryMap");
+    const status = document.getElementById("locationStatus");
+
+    mapBox.style.display = "block";
+
+    if(!navigator.geolocation){
+      status.textContent = "โทรศัพท์ไม่รองรับ GPS";
+      return;
+    }
+
+    status.textContent = "กำลังค้นหาตำแหน่ง GPS...";
+
+    navigator.geolocation.getCurrentPosition(
+      function(position){
+
+        deliveryLatitude = position.coords.latitude;
+        deliveryLongitude = position.coords.longitude;
+
+        status.textContent =
+          "เลือกตำแหน่งแล้ว 📍 " +
+          deliveryLatitude.toFixed(6) + ", " +
+          deliveryLongitude.toFixed(6);
+
+        if(!deliveryMap){
+
+          deliveryMap = L.map("deliveryMap").setView(
+            [deliveryLatitude, deliveryLongitude], 17
+          );
+
+          L.tileLayer(
+            "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+            {
+              attribution: "© OpenStreetMap"
+            }
+          ).addTo(deliveryMap);
+
+          deliveryMap.on("click", function(e){
+
+            deliveryLatitude = e.latlng.lat;
+            deliveryLongitude = e.latlng.lng;
+
+            deliveryMarker.setLatLng(e.latlng);
+
+            status.textContent =
+              "เลือกหมุดแล้ว 📍 " +
+              deliveryLatitude.toFixed(6) + ", " +
+              deliveryLongitude.toFixed(6);
+          });
+        }
+
+        deliveryMap.setView(
+          [deliveryLatitude, deliveryLongitude], 17
+        );
+
+        if(deliveryMarker){
+          deliveryMarker.setLatLng(
+            [deliveryLatitude, deliveryLongitude]
+          );
+        }else{
+          deliveryMarker = L.marker(
+            [deliveryLatitude, deliveryLongitude]
+          ).addTo(deliveryMap);
+        }
+
+        setTimeout(function(){
+          deliveryMap.invalidateSize();
+        }, 300);
+
+      },
+      function(error){
+        status.textContent =
+          "ไม่สามารถระบุตำแหน่งได้ กรุณาอนุญาตให้เว็บไซต์ใช้ตำแหน่ง GPS";
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 15000
+      }
+    );
+  };
 // ===== ระบบติดตามคำสั่งซื้อของลูกค้า =====
 let previousOrderStatuses = {};
 let hasLoadedOrderStatuses = false;
