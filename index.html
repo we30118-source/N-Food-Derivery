@@ -1810,10 +1810,15 @@ const history = orders.filter(
     box.style.border = "1px solid #168b48";
     box.style.marginBottom = "10px";
 
-    box.textContent =
-      "คำสั่งซื้อ: " + order.id +
-      " | สถานะ: " + order.status +
-      " | ยอดรวม: " + order.total_amount + " บาท";
+    const riderStatusNames = {
+  assigned: "ขนส่งกำลังเข้ารับอาหาร",
+  delivering: "กำลังจัดส่งอาหาร"
+};
+
+box.textContent =
+  "คำสั่งซื้อ: " + order.id +
+  " | สถานะ: " + riderStatusNames[order.status] +
+  " | ยอดรวม: " + order.total_amount + " บาท";
 
     myRiderOrders.appendChild(box);
 if(order.status==="assigned"){
