@@ -1465,13 +1465,13 @@ async function loadRiderOrders(){
   const myRiderOrders = document.getElementById("myRiderOrders");
 alert("เริ่มอ่านข้อมูลไรเดอร์");
   if(!riderPanel || !currentUser) return;
-
+alert("กำลังอ่านตาราง profiles");
   const {data: profile, error: profileError} = await db
     .from("profiles")
     .select("role")
     .eq("id", currentUser.id)
     .single();
-
+alert("อ่านเสร็จ: " + JSON.stringify({profile, profileError}));
   if(profileError){
     riderPanel.style.display = "none";
     console.error("Rider profile error:", profileError.message);
