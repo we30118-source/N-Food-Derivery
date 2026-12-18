@@ -1816,7 +1816,29 @@ const history = orders.filter(
     myRiderOrders.appendChild(box);
 
 if(order.status === "delivering"){
-  const mapButton = document.createElement("button");
+  const shopMapButton = document.createElement("button");
+shopMapButton.textContent = "🏪 นำทางไปร้านอาหาร";
+shopMapButton.style.cssText =
+  "width:100%;padding:12px;margin:8px 0;background:#e68a16;color:white;border:0;border-radius:8px;";
+
+shopMapButton.onclick = function(){
+
+  const shop = order.shops;
+
+  if(!shop || shop.latitude == null || shop.longitude == null){
+    alert("ออเดอร์นี้ไม่มีพิกัดร้านอาหาร");
+    return;
+  }
+
+  const url =
+    "https://www.google.com/maps/dir/?api=1&destination=" +
+    shop.latitude + "," + shop.longitude;
+
+  window.open(url, "_blank");
+};
+
+box.appendChild(shopMapButton);
+    const mapButton = document.createElement("button");
   mapButton.textContent = "🗺️ นำทางไปบ้านลูกค้า";
   mapButton.style.cssText =
     "width:100%;padding:12px;margin:8px 0;background:#168b48;color:white;border:0;border-radius:8px;";
