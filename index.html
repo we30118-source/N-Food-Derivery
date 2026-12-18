@@ -1220,7 +1220,19 @@ const orderNumber = document.createElement("p");
 orderNumber.textContent = "เลขที่คำสั่งซื้อ: " + order.id;
 orderNumber.style.fontSize = "12px";
 orderNumber.style.color = "#666";
+const copyButton = document.createElement("button");
+copyButton.textContent = "📋 คัดลอกเลขที่คำสั่งซื้อ";
 
+copyButton.onclick = async function(){
+  try {
+    await navigator.clipboard.writeText(order.id);
+    alert("คัดลอกเลขที่คำสั่งซื้อแล้ว");
+  } catch(error) {
+    alert("ไม่สามารถคัดลอกได้ กรุณาคัดลอกเลขที่คำสั่งซื้อด้วยตนเอง");
+  }
+};
+
+copyButton.style.marginBottom = "10px";
 const orderDate = document.createElement("p");
 
 orderDate.textContent = "วันที่สั่งซื้อ: " +
@@ -1293,7 +1305,7 @@ orderDate.textContent = "วันที่สั่งซื้อ: " +
       box.appendChild(confirmButton);
     }
 
-    box.append(title, orderNumber, orderDate, status, items, total, payment);
+    box.append(title, orderNumber, copyButton, orderDate, status, items, total, payment);
 if(order.status === "completed" || order.status === "cancelled"){
   historyList.appendChild(box);
 }else{
