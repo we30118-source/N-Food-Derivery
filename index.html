@@ -1816,7 +1816,37 @@ const history = orders.filter(
       " | ยอดรวม: " + order.total_amount + " บาท";
 
     myRiderOrders.appendChild(box);
+if(order.status==="assigned"){
 
+  const startButton=document.createElement("button");
+  startButton.textContent="🚚 กำลังจัดส่งอาหาร";
+
+  startButton.onclick=async function(){
+
+    startButton.disabled=true;
+
+    const {data,error}=await db.rpc(
+      "start_delivery",
+      {p_order_id:order.id}
+    );
+
+    if(error){
+      alert("เปลี่ยนสถานะไม่สำเร็จ: "+error.message);
+      startButton.disabled=false;
+      return;
+    }
+
+    if(data===true){
+      alert("เปลี่ยนสถานะเป็นกำลังจัดส่งอาหารแล้ว");
+    }else{
+      alert("ไม่สามารถเปลี่ยนสถานะได้");
+    }
+
+    loadRiderOrders();
+  };
+
+  box.appendChild(startButton);
+}
 if(order.status==="assigned" || order.status==="delivering"){
   const shopMapButton = document.createElement("button");
 shopMapButton.textContent = "🏪 นำทางไปร้านอาหาร";
