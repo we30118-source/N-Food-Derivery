@@ -1691,6 +1691,36 @@ if(order.status === "delivering"){
   };
 
   box.appendChild(mapButton);
+    const riderMapBox = document.createElement("div");
+
+riderMapBox.style.cssText =
+  "width:100%;height:250px;margin:10px 0;border-radius:10px;";
+
+box.appendChild(riderMapBox);
+
+if(order.latitude != null && order.longitude != null){
+
+  const riderMap = L.map(riderMapBox).setView(
+    [order.latitude, order.longitude], 16
+  );
+
+  L.tileLayer(
+    "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+    {
+      attribution: "© OpenStreetMap"
+    }
+  ).addTo(riderMap);
+
+  L.marker(
+    [order.latitude, order.longitude]
+  ).addTo(riderMap)
+   .bindPopup("📍 บ้านลูกค้า")
+   .openPopup();
+
+  setTimeout(function(){
+    riderMap.invalidateSize();
+  }, 300);
+}
   const doneButton = document.createElement("button");
   doneButton.textContent = "📦 ส่งอาหารสำเร็จ";
 
