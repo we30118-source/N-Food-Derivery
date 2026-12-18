@@ -413,7 +413,7 @@ async function loadMyShops(){
 if(!currentUser)return;
 
 const {data,error}=await db.from("shops")
-.select("id,shop_name,address,phone,is_open")
+.select("id,shop_name,address,phone,is_open,latitude,longitude")
 .eq("owner_id",currentUser.id)
 .order("created_at",{ascending:false});
 
