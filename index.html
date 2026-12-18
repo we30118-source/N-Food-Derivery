@@ -1452,6 +1452,133 @@ if(order.status === "completed" || order.status === "cancelled"){
   });
 }
 
+// ===== ระบบไรเดอร์ N FOOD =====
+
+async function loadRiderOrders(){
+
+  const riderPanel = document.getElementById("riderPanel");
+  const availableOrders = document.getElementById("availableOrders");
+  const myRiderOrders = document.getElementById("myRiderOrders");
+
+  if(!riderPanel || !currentUser) return;
+
+  const {data: profile, error: profileError} = await db
+    .from("profiles")
+    .select("role")
+    .eq("id", currentUser.id)
+    .single();
+
+  if(profileError){
+    riderPanel.style.display = "none";
+    console.error("Rider profile error:", profileError.message);
+    return;
+  }
+
+  if(profile.role !== "rider"){
+    riderPanel.style.display = "none";
+    return;
+  }
+
+  riderPanel.style.display = "block";
+
+  availableOrders.textContent = "กำลังโหลดงาน...";
+
+  const {data: orders, error} = await db
+    .from("orders")
+    .select(`
+      id,
+      delivery_address,
+      total_amount,
+      status,
+      rider_id,
+      created_at
+    `)
+    .or("and(status.eq.ready,rider_id.is.null),rider_id.eq." + currentUser.id)
+    .order("created_at", {ascending:false});
+
+  if(error){
+    availableOrders.textContent = "โหลดงานไม่สำเร็จ: " + error.message;
+    return;
+  }
+
+  availableOrders.replaceChildren();
+  myRiderOrders.replaceChildren();
+
+  const available = orders.filter(
+    order => order.status === "ready" && !order.rider_id
+  );
+
+  const mine = orders.filter(
+    order => order.rider_id === currentUser.id
+  );
+
+  if(available.length === 0){
+    availableOrders.textContent = "ยังไม่มีงานรอรับ";
+  }
+
+  available.forEach(order => {
+
+    const box = document.createElement("div");
+    box.style.padding = "12px";
+    box.style.border = "1px solid #ddd";
+    box.style.marginBottom = "10px";
+
+    box.textContent =
+      "คำสั่งซื้อ: " + order.id +
+      " | ยอดรวม: " + order.total_amount +
+      " บาท";
+
+    const address = document.createElement("p");
+    address.textContent = "ที่อยู่: " + (order.delivery_address || "-");
+
+    const button = document.createElement("button");
+    button.textContent = "รับงานนี้";
+
+    button.onclick = async function(){
+
+      button.disabled = true;
+      button.textContent = "กำลังรับงาน...";
+
+      const {data, error} = await db.rpc(
+        "accept_delivery",
+        {p_order_id: order.id}
+      );
+
+      if(error){
+        alert("รับงานไม่สำเร็จ: " + error.message);
+      }else if(data === true){
+        alert("รับงานสำเร็จ!");
+      }else{
+        alert("งานนี้มีคนรับไปแล้ว");
+      }
+
+      loadRiderOrders();
+    };
+
+    box.append(address, button);
+    availableOrders.appendChild(box);
+  });
+
+  if(mine.length === 0){
+    myRiderOrders.textContent = "ยังไม่มีงานที่รับ";
+  }
+
+  mine.forEach(order => {
+
+    const box = document.createElement("div");
+    box.style.padding = "12px";
+    box.style.border = "1px solid #168b48";
+    box.style.marginBottom = "10px";
+
+    box.textContent =
+      "คำสั่งซื้อ: " + order.id +
+      " | สถานะ: " + order.status +
+      " | ยอดรวม: " + order.total_amount + " บาท";
+
+    myRiderOrders.appendChild(box);
+  });
+}
+
 // โหลดรายการเมื่อเปิดหน้า
 loadMyOrders();
 
