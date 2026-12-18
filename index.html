@@ -1671,7 +1671,26 @@ const history = orders.filter(
     myRiderOrders.appendChild(box);
 
 if(order.status === "delivering"){
+  const mapButton = document.createElement("button");
+  mapButton.textContent = "🗺️ นำทางไปบ้านลูกค้า";
+  mapButton.style.cssText =
+    "width:100%;padding:12px;margin:8px 0;background:#168b48;color:white;border:0;border-radius:8px;";
 
+  mapButton.onclick = function(){
+
+    if(order.latitude == null || order.longitude == null){
+      alert("ออเดอร์นี้ไม่มีพิกัด GPS");
+      return;
+    }
+
+    const url =
+      "https://www.google.com/maps/dir/?api=1&destination=" +
+      order.latitude + "," + order.longitude;
+
+    window.open(url, "_blank");
+  };
+
+  box.appendChild(mapButton);
   const doneButton = document.createElement("button");
   doneButton.textContent = "📦 ส่งอาหารสำเร็จ";
 
