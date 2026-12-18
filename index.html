@@ -1215,7 +1215,13 @@ orderList.append(
 
     const title = document.createElement("h4");
     title.textContent = "📦 คำสั่งซื้อ";
+const orderDate = document.createElement("p");
 
+orderDate.textContent = "วันที่สั่งซื้อ: " +
+  new Date(order.created_at).toLocaleString("th-TH", {
+    dateStyle: "long",
+    timeStyle: "short"
+  });
     const status = document.createElement("p");
     status.textContent =
       "สถานะ: " + (statusNames[order.status] || order.status);
@@ -1281,8 +1287,7 @@ orderList.append(
       box.appendChild(confirmButton);
     }
 
-    box.append(title, status, items, total, payment);
-
+    box.append(title, orderDate, status, items, total, payment);
 if(order.status === "completed" || order.status === "cancelled"){
   historyList.appendChild(box);
 }else{
