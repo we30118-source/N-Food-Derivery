@@ -1463,7 +1463,7 @@ async function loadRiderOrders(){
   const riderPanel = document.getElementById("riderPanel");
   const availableOrders = document.getElementById("availableOrders");
   const myRiderOrders = document.getElementById("myRiderOrders");
-
+alert("ตรวจไรเดอร์: " + (currentUser ? currentUser.id : "ไม่มี currentUser"));
   if(!riderPanel || !currentUser) return;
 
   const {data: profile, error: profileError} = await db
