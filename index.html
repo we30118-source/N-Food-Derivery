@@ -1916,6 +1916,52 @@ function formatRoute(route){
   return km + " กม. / ประมาณ " + minutes + " นาที";
 }
 
+// ===== ระบบคำนวณระยะทางและเวลา =====
+
+function formatRoute(route){
+
+  const meters = Math.round(route.distance);
+  const minutes = Math.round(route.duration / 60);
+
+  const distanceText = meters < 1000
+    ? meters + " เมตร"
+    : (meters / 1000).toFixed(1) + " กม.";
+
+  return distanceText + " / ประมาณ " + minutes + " นาที";
+}
+
+async function getRoadRoute(lat1,lng1,lat2,lng2){
+
+  const url =
+    "https://router.project-osrm.org/route/v1/driving/" +
+    lng1 + "," + lat1 + ";" +
+    lng2 + "," + lat2 +
+    "?overview=full&geometries=geojson";
+
+  const response = await fetch(url);
+
+  if(!response.ok) throw new Error("Route service error");
+
+  const result = await response.json();
+
+  if(result.code !== "Ok" || !result.routes.length){
+    throw new Error("ไม่พบเส้นทาง");
+  }
+
+  return result.routes[0];
+}
+
+const refreshRouteButton = document.createElement("button");
+refreshRouteButton.textContent = "🔄 รีเฟรช GPS และคำนวณเส้นทาง";
+refreshRouteButton.style.cssText =
+  "width:100%;padding:12px;margin:8px 0;background:#168b48;color:white;border:0;border-radius:8px;";
+
+box.appendChild(refreshRouteButton);
+
+let riderRouteMarker = null;
+let riderRouteLine = null;
+let shopCustomerLine = null;
+
 async function calculateDeliveryRoutes(){
 
   const shop = order.shops;
@@ -1925,28 +1971,51 @@ async function calculateDeliveryRoutes(){
     return;
   }
 
+  if(order.latitude == null || order.longitude == null){
+    routeInfo.textContent = "ไม่พบพิกัดบ้านลูกค้า";
+    return;
+  }
+
+  refreshRouteButton.disabled = true;
+  refreshRouteButton.textContent = "กำลังค้นหา GPS และคำนวณ...";
+
+  routeInfo.textContent = "กำลังคำนวณเส้นทาง...";
+
   try{
 
-    // ร้านอาหารไปบ้านลูกค้า
-    const shopToCustomer = await getRoadRoute(
-      shop.latitude,
-      shop.longitude,
-      order.latitude,
-      order.longitude
-    );
+    const shopCustomerDistance =
+      Math.hypot(
+        (shop.latitude - order.latitude) * 111000,
+        (shop.longitude - order.longitude) *
+        111000 * Math.cos(shop.latitude * Math.PI / 180)
+      );
 
-    const shopLine = L.polyline(
-      shopToCustomer.geometry.coordinates.map(
-        point => [point[1], point[0]]
-      ),
-      {color:"#168b48",weight:5}
-    ).addTo(riderMap);
+    let shopToCustomer = null;
 
-    routeInfo.textContent =
-      "🏪 ร้าน → 🏠 ลูกค้า: " +
-      formatRoute(shopToCustomer);
+    if(shopCustomerDistance < 10){
 
-    // ไรเดอร์ไปยังร้านอาหาร
+      routeInfo.textContent =
+        "🏪 ร้านและ 🏠 บ้านลูกค้าอยู่ตำแหน่งเดียวกัน";
+
+    }else{
+
+      shopToCustomer = await getRoadRoute(
+        shop.latitude,
+        shop.longitude,
+        order.latitude,
+        order.longitude
+      );
+
+      if(shopCustomerLine) riderMap.removeLayer(shopCustomerLine);
+
+      shopCustomerLine = L.polyline(
+        shopToCustomer.geometry.coordinates.map(
+          point => [point[1],point[0]]
+        ),
+        {color:"#168b48",weight:5}
+      ).addTo(riderMap);
+    }
+
     navigator.geolocation.getCurrentPosition(
       async function(position){
 
@@ -1955,7 +2024,9 @@ async function calculateDeliveryRoutes(){
           const riderLat = position.coords.latitude;
           const riderLng = position.coords.longitude;
 
-          L.marker([riderLat,riderLng])
+          if(riderRouteMarker) riderMap.removeLayer(riderRouteMarker);
+
+          riderRouteMarker = L.marker([riderLat,riderLng])
             .addTo(riderMap)
             .bindPopup("🏍️ ตำแหน่งไรเดอร์");
 
@@ -1966,42 +2037,78 @@ async function calculateDeliveryRoutes(){
             shop.longitude
           );
 
-          L.polyline(
+          if(riderRouteLine) riderMap.removeLayer(riderRouteLine);
+
+          riderRouteLine = L.polyline(
             riderToShop.geometry.coordinates.map(
               point => [point[1],point[0]]
             ),
             {color:"#e68a16",weight:5}
           ).addTo(riderMap);
 
-          routeInfo.textContent =
+          let resultText =
             "🏍️ ไรเดอร์ → 🏪 ร้าน: " +
-            formatRoute(riderToShop) +
-            "\n🏪 ร้าน → 🏠 ลูกค้า: " +
-            formatRoute(shopToCustomer);
+            formatRoute(riderToShop);
+
+          if(shopToCustomer){
+            resultText +=
+              "\n🏪 ร้าน → 🏠 ลูกค้า: " +
+              formatRoute(shopToCustomer);
+          }else{
+            resultText +=
+              "\n🏪 ร้านและ 🏠 ลูกค้าอยู่ตำแหน่งเดียวกัน";
+          }
+
+          routeInfo.textContent = resultText;
 
           const bounds = L.latLngBounds(
-            shopLine.getLatLngs()
+            riderRouteLine.getLatLngs()
           );
 
-          bounds.extend([riderLat,riderLng]);
+          if(shopCustomerLine){
+            shopCustomerLine.getLatLngs().forEach(
+              point => bounds.extend(point)
+            );
+          }
+
           riderMap.fitBounds(bounds,{padding:[25,25]});
 
         }catch(error){
-          routeInfo.textContent +=
-            "\nไม่สามารถคำนวณเส้นทางไรเดอร์ได้";
+          routeInfo.textContent =
+            "คำนวณเส้นทางไรเดอร์ไม่สำเร็จ กรุณาลองใหม่";
         }
+
+        refreshRouteButton.disabled = false;
+        refreshRouteButton.textContent =
+          "🔄 รีเฟรช GPS และคำนวณเส้นทาง";
       },
       function(){
-        routeInfo.textContent +=
-          "\nกรุณาอนุญาต GPS เพื่อคำนวณเส้นทางไรเดอร์";
+        routeInfo.textContent =
+          "ไม่สามารถอ่าน GPS ได้ กรุณาอนุญาตตำแหน่ง";
+
+        refreshRouteButton.disabled = false;
+        refreshRouteButton.textContent =
+          "🔄 รีเฟรช GPS และคำนวณเส้นทาง";
       },
-      {enableHighAccuracy:true,timeout:15000}
+      {
+        enableHighAccuracy:true,
+        timeout:15000,
+        maximumAge:0
+      }
     );
 
   }catch(error){
-    routeInfo.textContent = "คำนวณเส้นทางไม่สำเร็จ กรุณาลองใหม่";
+
+    routeInfo.textContent =
+      "คำนวณเส้นทางไม่สำเร็จ กรุณาลองใหม่";
+
+    refreshRouteButton.disabled = false;
+    refreshRouteButton.textContent =
+      "🔄 รีเฟรช GPS และคำนวณเส้นทาง";
   }
 }
+
+refreshRouteButton.onclick = calculateDeliveryRoutes;
 
 calculateDeliveryRoutes();
   setTimeout(function(){
