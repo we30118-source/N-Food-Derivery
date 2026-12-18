@@ -1190,11 +1190,14 @@ async function loadMyOrders(){
     box.style.borderRadius = "10px";
 
     const statusNames = {
-      pending: "รอร้านรับออเดอร์",
-      accepted: "ร้านรับออเดอร์แล้ว",
-      preparing: "กำลังเตรียมอาหาร",
-      ready: "อาหารพร้อมส่ง"
-    };
+  pending: "รอร้านรับออเดอร์",
+  accepted: "ร้านรับออเดอร์แล้ว",
+  preparing: "กำลังเตรียมอาหาร",
+  ready: "อาหารพร้อมส่ง",
+  delivering: "กำลังจัดส่ง",
+  completed: "จัดส่งสำเร็จ",
+  cancelled: "ยกเลิกคำสั่งซื้อ"
+};
 
     const title = document.createElement("h4");
     title.textContent = "📦 คำสั่งซื้อ";
