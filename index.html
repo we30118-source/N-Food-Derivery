@@ -455,6 +455,144 @@ status.textContent=shop.is_open?"สถานะ: เปิดร้าน":"ส
 
 card.append(name,address,phone,status);
 container.appendChild(card);
+// ===== แผนที่ปักหมุดตำแหน่งร้าน =====
+
+const shopMapButton = document.createElement("button");
+shopMapButton.textContent = "📍 ปักหมุดตำแหน่งร้าน";
+
+const shopLocationStatus = document.createElement("p");
+shopLocationStatus.textContent =
+  shop.latitude != null && shop.longitude != null
+    ? "มีพิกัดร้านแล้ว"
+    : "ยังไม่ได้กำหนดพิกัดร้าน";
+
+const shopMapBox = document.createElement("div");
+shopMapBox.style.cssText =
+  "width:100%;height:250px;margin:10px 0;display:none;border-radius:10px;";
+
+const saveShopLocationButton = document.createElement("button");
+saveShopLocationButton.textContent = "💾 บันทึกตำแหน่งร้าน";
+
+let shopMap = null;
+let shopMarker = null;
+let shopLatitude = shop.latitude;
+let shopLongitude = shop.longitude;
+
+card.append(
+  shopMapButton,
+  shopLocationStatus,
+  shopMapBox,
+  saveShopLocationButton
+);
+shopMapButton.onclick = function(){
+
+  shopMapBox.style.display = "block";
+
+  if(!navigator.geolocation){
+    shopLocationStatus.textContent = "โทรศัพท์ไม่รองรับ GPS";
+    return;
+  }
+
+  shopLocationStatus.textContent = "กำลังค้นหา GPS ร้านค้า...";
+
+  navigator.geolocation.getCurrentPosition(
+    function(position){
+
+      shopLatitude = position.coords.latitude;
+      shopLongitude = position.coords.longitude;
+
+      if(!shopMap){
+
+        shopMap = L.map(shopMapBox).setView(
+          [shopLatitude, shopLongitude], 17
+        );
+
+        L.tileLayer(
+          "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+          {
+            attribution: "© OpenStreetMap"
+          }
+        ).addTo(shopMap);
+
+        shopMap.on("click", function(e){
+
+          shopLatitude = e.latlng.lat;
+          shopLongitude = e.latlng.lng;
+
+          shopMarker.setLatLng(e.latlng);
+
+          shopLocationStatus.textContent =
+            "เลือกตำแหน่งร้านแล้ว 📍 " +
+            shopLatitude.toFixed(6) + ", " +
+            shopLongitude.toFixed(6);
+        });
+      }
+
+      shopMap.setView(
+        [shopLatitude, shopLongitude], 17
+      );
+
+      if(shopMarker){
+        shopMarker.setLatLng(
+          [shopLatitude, shopLongitude]
+        );
+      }else{
+        shopMarker = L.marker(
+          [shopLatitude, shopLongitude]
+        ).addTo(shopMap);
+      }
+
+      shopLocationStatus.textContent =
+        "เลือกตำแหน่งร้านแล้ว 📍 " +
+        shopLatitude.toFixed(6) + ", " +
+        shopLongitude.toFixed(6);
+
+      setTimeout(function(){
+        shopMap.invalidateSize();
+      }, 300);
+    },
+    function(){
+      shopLocationStatus.textContent =
+        "ระบุตำแหน่งไม่ได้ กรุณาอนุญาต GPS";
+    },
+    {
+      enableHighAccuracy: true,
+      timeout: 15000
+    }
+  );
+};
+saveShopLocationButton.onclick = async function(){
+
+  if(shopLatitude == null || shopLongitude == null){
+    alert("กรุณาปักหมุดตำแหน่งร้านก่อน");
+    return;
+  }
+
+  saveShopLocationButton.disabled = true;
+  saveShopLocationButton.textContent = "กำลังบันทึก...";
+
+  const {error} = await db
+    .from("shops")
+    .update({
+      latitude: shopLatitude,
+      longitude: shopLongitude
+    })
+    .eq("id", shop.id)
+    .eq("owner_id", currentUser.id);
+
+  saveShopLocationButton.disabled = false;
+  saveShopLocationButton.textContent = "💾 บันทึกตำแหน่งร้าน";
+
+  if(error){
+    alert("บันทึกไม่สำเร็จ: " + error.message);
+    return;
+  }
+
+  shopLocationStatus.textContent =
+    "บันทึกพิกัดร้านสำเร็จแล้ว ✅";
+
+  alert("บันทึกตำแหน่งร้านสำเร็จแล้ว");
+};
 const menuTitle=document.createElement("h4");
 menuTitle.textContent="🍽️ จัดการเมนูอาหาร";
 
