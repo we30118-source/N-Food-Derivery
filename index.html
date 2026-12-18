@@ -1894,30 +1894,9 @@ routeInfo.style.cssText =
 routeInfo.textContent = "กำลังคำนวณระยะทางและเวลา...";
 box.appendChild(routeInfo);
 
-async function getRoadRoute(lat1, lng1, lat2, lng2){
 
-  const url =
-    "https://router.project-osrm.org/route/v1/driving/" +
-    lng1 + "," + lat1 + ";" +
-    lng2 + "," + lat2 +
-    "?overview=full&geometries=geojson";
 
-  const response = await fetch(url);
-  const result = await response.json();
-
-  if(!result.routes || !result.routes.length){
-    throw new Error("ไม่พบเส้นทาง");
-  }
-
-  return result.routes[0];
-}
-
-function formatRoute(route){
-  const km = (route.distance / 1000).toFixed(1);
-  const minutes = Math.round(route.duration / 60);
-  return km + " กม. / ประมาณ " + minutes + " นาที";
-}
-
+  
 // ===== ระบบคำนวณระยะทางและเวลา =====
 
 function formatRoute(route){
