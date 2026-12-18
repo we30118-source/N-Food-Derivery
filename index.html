@@ -1817,7 +1817,7 @@ const history = orders.filter(
 
     myRiderOrders.appendChild(box);
 
-if(order.status === "delivering"){
+if(order.status==="assigned" || order.status==="delivering"){
   const shopMapButton = document.createElement("button");
 shopMapButton.textContent = "🏪 นำทางไปร้านอาหาร";
 shopMapButton.style.cssText =
