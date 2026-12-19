@@ -1076,6 +1076,25 @@ if(refreshAvailableButton){
 
   };
 }
+ const refreshMyRiderButton =
+  document.getElementById("refreshMyRiderOrders");
+
+if(refreshMyRiderButton){
+  refreshMyRiderButton.onclick = async function(){
+
+    this.textContent = "กำลังโหลด...";
+    this.disabled = true;
+
+    try{
+      await loadRiderOrders();
+    }finally{
+      this.textContent = "🔄 รีเฟรชงานที่รับ";
+      this.disabled = false;
+    }
+
+  };
+} 
+}
 }
 }
 
