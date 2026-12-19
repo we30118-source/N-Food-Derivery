@@ -2205,6 +2205,79 @@ if(monthFilter){
 }
 
 showMonthlyHistory();
+// ดาวน์โหลดรายงานรายได้ไรเดอร์
+window.downloadRiderReport = function(){
+
+  const selectedMonth = monthFilter
+    ? monthFilter.value
+    : "all";
+
+  const reportOrders = history.filter(order => {
+    if(!order.completed_at) return false;
+
+    const monthKey = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Bangkok",
+      year: "numeric",
+      month: "2-digit"
+    }).format(new Date(order.completed_at));
+
+    return selectedMonth === "all" ||
+           monthKey === selectedMonth;
+  });
+
+  const total = reportOrders.reduce(
+    (sum, order) => sum + Number(order.rider_earning || 0),
+    0
+  );
+
+  const rows = reportOrders.map(order => `
+    <tr>
+      <td>${new Date(order.completed_at).toLocaleString("th-TH")}</td>
+      <td>${order.id}</td>
+      <td>${Number(order.rider_earning || 0).toFixed(2)} บาท</td>
+    </tr>
+  `).join("");
+
+  const reportWindow = window.open("", "_blank");
+
+  if(!reportWindow){
+    alert("กรุณาอนุญาตให้เปิดหน้าต่างรายงาน");
+    return;
+  }
+
+  reportWindow.document.write(`
+    <!DOCTYPE html>
+    <html lang="th">
+    <head>
+      <meta charset="UTF-8">
+      <title>รายงานรายได้ไรเดอร์ N FOOD</title>
+      <style>
+        body{font-family:Arial;padding:20px}
+        table{width:100%;border-collapse:collapse}
+        th,td{border:1px solid #ccc;padding:8px;text-align:left}
+        h2{color:#168b48}
+      </style>
+    </head>
+    <body>
+      <h2>N FOOD - รายงานรายได้ไรเดอร์</h2>
+      <p>ช่วงเวลา: ${selectedMonth === "all" ? "ทุกเดือน" : selectedMonth}</p>
+      <p>จำนวนงานสำเร็จ: ${reportOrders.length} งาน</p>
+      <h3>รายได้รวม: ${total.toFixed(2)} บาท</h3>
+      <table>
+        <tr><th>วันเวลา</th><th>รหัสคำสั่งซื้อ</th><th>รายได้</th></tr>
+        ${rows}
+      </table>
+      <script>
+        window.onload = function(){
+          window.print();
+        };
+      <\/script>
+    </body>
+    </html>
+  `);
+
+  reportWindow.document.close();
+};
   if(available.length === 0){
     availableOrders.textContent = "ยังไม่มีงานรอรับ";
   }
