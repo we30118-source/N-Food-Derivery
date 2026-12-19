@@ -2076,6 +2076,38 @@ const jobsDisplay = document.getElementById("riderTodayJobs");
 if(jobsDisplay){
   jobsDisplay.textContent = todayJobs + " งาน";
 }
+// รายได้ไรเดอร์เดือนนี้
+const now = new Date();
+
+const thisMonth = now.getMonth();
+const thisYear = now.getFullYear();
+
+const monthlyEarning = history
+  .filter(order => {
+    if(!order.completed_at) return false;
+
+    const date = new Date(order.completed_at);
+
+    const thaiDate = new Date(
+      date.toLocaleString("en-US", {
+        timeZone: "Asia/Bangkok"
+      })
+    );
+
+    return thaiDate.getMonth() === thisMonth &&
+           thaiDate.getFullYear() === thisYear;
+  })
+  .reduce(
+    (sum, order) => sum + Number(order.rider_earning || 0),
+    0
+  );
+
+const monthDisplay = document.getElementById("riderMonthEarning");
+
+if(monthDisplay){
+  monthDisplay.textContent =
+    monthlyEarning.toLocaleString("th-TH") + " บาท";
+}
   if(available.length === 0){
     availableOrders.textContent = "ยังไม่มีงานรอรับ";
   }
