@@ -1613,11 +1613,12 @@ async function loadMyOrders(){
     .from("orders")
     .select(`
       id,
-      shop_id,
-      total_amount,
-      payment_method,
-      status,
-      created_at,
+shop_id,
+total_amount,
+delivery_fee,
+payment_method,
+status,
+created_at,
       order_items (
         item_name,
         quantity,
