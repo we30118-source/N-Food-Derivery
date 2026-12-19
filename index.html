@@ -1183,7 +1183,110 @@ async function loadSession(){
   }
 }
 
+// ===== โหลดคำขอถอนเงินสำหรับแอดมิน =====
+async function loadAdminWithdrawals(){
 
+  const panel = document.getElementById("adminWithdrawalPanel");
+  const list = document.getElementById("adminWithdrawalList");
+
+  if(!panel || !list || !currentUser) return;
+
+  const {data: profile, error: profileError} = await db
+    .from("profiles")
+    .select("role")
+    .eq("id", currentUser.id)
+    .single();
+
+  if(profileError || profile.role !== "admin"){
+    panel.style.display = "none";
+    return;
+  }
+
+  panel.style.display = "block";
+  list.textContent = "กำลังโหลดคำขอถอนเงิน...";
+
+  const {data: withdrawals, error} = await db
+    .from("rider_withdrawals")
+    .select("id, rider_id, amount, status, requested_at, admin_note")
+    .order("requested_at", {ascending:false});
+
+  if(error){
+    list.textContent = "โหลดไม่สำเร็จ: " + error.message;
+    return;
+  }
+
+  list.replaceChildren();
+
+  if(withdrawals.length === 0){
+    list.textContent = "ยังไม่มีคำขอถอนเงิน";
+    return;
+  }
+
+  withdrawals.forEach(w => {
+
+    const item = document.createElement("div");
+    item.style.cssText =
+      "padding:12px;margin:10px 0;background:#f5f5f5;border-radius:8px;";
+
+    const detail = document.createElement("p");
+    detail.textContent =
+      "ไรเดอร์: " + w.rider_id +
+      " | จำนวน: " + Number(w.amount).toFixed(2) +
+      " บาท | สถานะ: " + w.status +
+      " | วันที่: " +
+      new Date(w.requested_at).toLocaleString("th-TH");
+
+    item.appendChild(detail);
+
+    if(w.status === "pending"){
+
+      ["approved","rejected"].forEach(decision => {
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent =
+          decision === "approved" ? "อนุมัติ" : "ปฏิเสธ";
+
+        btn.style.cssText =
+          "padding:10px;margin:5px;background:#168b48;color:white;border:0;border-radius:6px;";
+
+        btn.onclick = async function(){
+
+          const note = prompt("หมายเหตุ (ไม่บังคับ)") || "";
+
+          if(!confirm("ยืนยัน" +
+            (decision === "approved" ? "อนุมัติ" : "ปฏิเสธ") +
+            "คำขอนี้?")) return;
+
+          btn.disabled = true;
+
+          const {data, error} = await db.rpc(
+            "review_rider_withdrawal",
+            {
+              p_withdrawal_id: w.id,
+              p_decision: decision,
+              p_note: note
+            }
+          );
+
+          if(error){
+            alert("ดำเนินการไม่สำเร็จ: " + error.message);
+          }else if(data === true){
+            alert("บันทึกผลเรียบร้อย");
+          }else{
+            alert("รายการนี้ถูกดำเนินการไปแล้ว");
+          }
+
+          await loadAdminWithdrawals();
+        };
+
+        item.appendChild(btn);
+      });
+    }
+
+    list.appendChild(item);
+  });
+}
 let customerFoods = [];
 let cartItems = [];
 let cartShopId = null;
