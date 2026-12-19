@@ -1801,7 +1801,18 @@ const history = orders.filter(
   order => order.rider_id === currentUser.id &&
            order.status === "completed"
 );
+// คำนวณรายได้สะสมจากงานที่ส่งสำเร็จ
+const totalEarning = history.reduce(
+  (sum, order) => sum + Number(order.rider_earning || 0),
+  0
+);
 
+const earningDisplay = document.getElementById("riderTotalEarning");
+
+if(earningDisplay){
+  earningDisplay.textContent =
+    totalEarning.toLocaleString("th-TH") + " บาท";
+}
   if(available.length === 0){
     availableOrders.textContent = "ยังไม่มีงานรอรับ";
   }
