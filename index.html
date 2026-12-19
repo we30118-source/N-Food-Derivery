@@ -1351,7 +1351,9 @@ p_distance_km: distanceKm
     alert(
       "สั่งซื้อสำเร็จ!\n" +
       "เลขที่คำสั่งซื้อ: " + data.order_id +
-      "\nยอดรวม: " + data.total_amount + " บาท"
+      "\nระยะทาง: " + Number(data.delivery_distance_km).toFixed(2) + " กม." +
+"\nค่าส่ง: " + data.delivery_fee + " บาท" +
+"\nยอดรวม: " + data.total_amount + " บาท"
     );
 
     cartItems = [];
