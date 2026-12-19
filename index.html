@@ -346,8 +346,7 @@ await loadRiderOrders();
   }
 };
 
-window.TEST_SIGNIN = "พบฟังก์ชันเข้าสู่ระบบ";
-alert("โหลด JavaScript ถึงจุด TEST_SIGNIN แล้ว");
+
 async function signOut(){
 const {error}=await db.auth.signOut();
 if(error)return showMessage(error.message);
