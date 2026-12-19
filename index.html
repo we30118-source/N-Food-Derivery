@@ -2805,7 +2805,48 @@ box.textContent =
 });
 
 }
+// ===== ส่งคำขอถอนเงินไรเดอร์ =====
+window.requestRiderWithdrawal = async function(){
 
+  const amountInput = document.getElementById("riderWithdrawAmount");
+  const message = document.getElementById("riderWithdrawMessage");
+  const button = document.getElementById("riderWithdrawButton");
+
+  const amount = Number(amountInput.value);
+
+  if(!currentUser){
+    message.textContent = "กรุณาเข้าสู่ระบบก่อน";
+    return;
+  }
+
+  if(!Number.isFinite(amount) || amount <= 0){
+    message.textContent = "กรุณากรอกจำนวนเงินให้ถูกต้อง";
+    return;
+  }
+
+  button.disabled = true;
+  message.textContent = "กำลังส่งคำขอถอนเงิน...";
+
+  try {
+    const {data, error} = await db.rpc(
+      "request_rider_withdrawal",
+      {p_amount: amount}
+    );
+
+    if(error){
+      message.textContent = "ส่งคำขอไม่สำเร็จ: " + error.message;
+      return;
+    }
+
+    message.textContent = "ส่งคำขอถอนเงินสำเร็จ";
+    amountInput.value = "";
+
+    await loadRiderOrders();
+
+  } finally {
+    button.disabled = false;
+  }
+};
 // โหลดรายการเมื่อเปิดหน้า
 loadMyOrders();
 const refreshMyOrdersButton =
