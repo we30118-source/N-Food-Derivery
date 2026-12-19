@@ -150,26 +150,47 @@ function testLoginButton() {
   </div>
 
   <h3>วิธีชำระเงิน</h3>
+<h3>วิธีชำระเงิน</h3>
 
-  <label>
-    <input type="radio" name="paymentMethod" value="cash" checked>
-    เงินสดเมื่อได้รับอาหาร
-  </label>
+<label>
+  <input type="radio" name="paymentMethod" value="cash" checked>
+  เงินสดเมื่อได้รับอาหาร
+</label>
 
-  <br>
+<br>
 
-  <label>
-    <input type="radio" name="paymentMethod" value="transfer">
-    โอนเงินผ่านธนาคาร
-  </label>
+<label>
+  <input type="radio" name="paymentMethod" value="transfer">
+  โอนเงินผ่านธนาคาร
+</label>
 
-  <br><br>
+<br><br>
 
-  <button id="checkoutButton" style="width:100%; padding:12px;">
-    ยืนยันสั่งซื้อ
-  </button>
+<h3>สรุปค่าใช้จ่าย</h3>
 
-  <p id="checkoutMessage"></p>
+<div style="padding:12px; background:#f1f8f3; color:#000000; border-radius:8px;">
+  <p>ค่าอาหาร: <strong><span id="cartTotal">0</span> บาท</strong></p>
+
+  <p>ระยะทาง: <strong><span id="cartDistance">-</span></strong></p>
+
+  <p>ค่าขนส่ง: <strong><span id="cartDeliveryFee">-</span></strong></p>
+
+  <hr>
+
+  <h3>ยอดที่ต้องชำระ: <span id="cartGrandTotal">-</span> บาท</h3>
+
+  <p id="deliveryQuoteStatus" style="color:#666;">
+    กรุณาเลือกตำแหน่งบ้านเพื่อคำนวณค่าขนส่ง
+  </p>
+</div>
+
+<br>
+
+<button id="checkoutButton" style="width:100%; padding:12px;">
+  ยืนยันสั่งซื้อ
+</button>
+
+<p id="checkoutMessage"></p>
 </div>
 </div>
 
