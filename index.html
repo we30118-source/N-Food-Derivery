@@ -1048,54 +1048,54 @@ loadMyShops();
 });
 
 async function loadSession(){
-const {data,error}=await db.auth.getSession();
-if(error){
-showMessage("ตรวจสอบสถานะสมาชิกไม่สำเร็จ");
-return;
-}
-updateAuth(data.session);
-if(data.session){
-  await loadProfile(data.session.user);
-  await loadMyShops();
-  await loadRiderOrders();
-const refreshAvailableButton =
-  document.getElementById("refreshAvailableOrders");
+  const {data,error}=await db.auth.getSession();
 
-if(refreshAvailableButton){
-  refreshAvailableButton.onclick = async function(){
+  if(error){
+    showMessage("ตรวจสอบสถานะสมาชิกไม่สำเร็จ");
+    return;
+  }
 
-    this.textContent = "กำลังโหลด...";
-    this.disabled = true;
+  updateAuth(data.session);
 
-    try{
-      await loadRiderOrders();
-    }finally{
-      this.textContent = "🔄 โหลดงานใหม่";
-      this.disabled = false;
+  if(data.session){
+    await loadProfile(data.session.user);
+    await loadMyShops();
+    await loadRiderOrders();
+
+    const refreshAvailableButton =
+      document.getElementById("refreshAvailableOrders");
+
+    if(refreshAvailableButton){
+      refreshAvailableButton.onclick = async function(){
+        this.textContent = "กำลังโหลด...";
+        this.disabled = true;
+
+        try{
+          await loadRiderOrders();
+        }finally{
+          this.textContent = "🔄 โหลดงานใหม่";
+          this.disabled = false;
+        }
+      };
     }
 
-  };
-}
- const refreshMyRiderButton =
-  document.getElementById("refreshMyRiderOrders");
+    const refreshMyRiderButton =
+      document.getElementById("refreshMyRiderOrders");
 
-if(refreshMyRiderButton){
-  refreshMyRiderButton.onclick = async function(){
+    if(refreshMyRiderButton){
+      refreshMyRiderButton.onclick = async function(){
+        this.textContent = "กำลังโหลด...";
+        this.disabled = true;
 
-    this.textContent = "กำลังโหลด...";
-    this.disabled = true;
-
-    try{
-      await loadRiderOrders();
-    }finally{
-      this.textContent = "🔄 รีเฟรชงานที่รับ";
-      this.disabled = false;
+        try{
+          await loadRiderOrders();
+        }finally{
+          this.textContent = "🔄 รีเฟรชงานที่รับ";
+          this.disabled = false;
+        }
+      };
     }
-
-  };
-} 
-}
-}
+  }
 }
 
 
