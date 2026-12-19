@@ -2029,6 +2029,30 @@ if(earningDisplay){
   earningDisplay.textContent =
     totalEarning.toLocaleString("th-TH") + " บาท";
 }
+
+// รายได้ไรเดอร์วันนี้
+const today = new Date().toLocaleDateString("en-CA", {
+  timeZone: "Asia/Bangkok"
+});
+
+const todayEarning = history
+  .filter(order =>
+    order.completed_at &&
+    new Date(order.completed_at).toLocaleDateString("en-CA", {
+      timeZone: "Asia/Bangkok"
+    }) === today
+  )
+  .reduce(
+    (sum, order) => sum + Number(order.rider_earning || 0),
+    0
+  );
+
+const todayDisplay = document.getElementById("riderTodayEarning");
+
+if(todayDisplay){
+  todayDisplay.textContent =
+    todayEarning.toLocaleString("th-TH") + " บาท";
+}
   if(available.length === 0){
     availableOrders.textContent = "ยังไม่มีงานรอรับ";
   }
