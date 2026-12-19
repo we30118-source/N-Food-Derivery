@@ -1285,7 +1285,41 @@ async function loadAdminWithdrawals(){
         item.appendChild(btn);
       });
     }
+    if(w.status === "approved"){
 
+      const paidBtn = document.createElement("button");
+      paidBtn.type = "button";
+      paidBtn.textContent = "💸 ทำเครื่องหมายว่าโอนเงินแล้ว";
+
+      paidBtn.style.cssText =
+        "padding:10px;margin:5px;background:#168b48;color:white;border:0;border-radius:6px;";
+
+      paidBtn.onclick = async function(){
+
+        if(!confirm("ยืนยันว่าได้โอนเงินจริงให้ไรเดอร์แล้วใช่ไหม?")) return;
+
+        paidBtn.disabled = true;
+
+        const {data, error} = await db.rpc(
+          "mark_rider_withdrawal_paid",
+          {
+            p_withdrawal_id: w.id
+          }
+        );
+
+        if(error){
+          alert("บันทึกไม่สำเร็จ: " + error.message);
+        }else if(data === true){
+          alert("บันทึกการโอนเงินเรียบร้อย");
+        }else{
+          alert("รายการนี้ถูกดำเนินการไปแล้ว");
+        }
+
+        await loadAdminWithdrawals();
+      };
+
+      item.appendChild(paidBtn);
+    }
     list.appendChild(item);
   });
 }
