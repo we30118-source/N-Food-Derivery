@@ -1282,7 +1282,45 @@ if(deliveryLatitude === null || deliveryLongitude === null){
       id: item.id,
       quantity: item.quantity
     }));
+// คำนวณระยะทางถนนจากร้านถึงลูกค้า
+const {data: shopData, error: shopError} = await db
+  .from("shops")
+  .select("latitude, longitude")
+  .eq("id", cartShopId)
+  .single();
 
+if(shopError || !shopData ||
+   shopData.latitude == null || shopData.longitude == null){
+  alert("ไม่พบพิกัดร้านอาหาร กรุณาติดต่อร้านค้า");
+  checkoutButton.disabled = false;
+  checkoutButton.textContent = "ยืนยันสั่งซื้อ";
+  return;
+}
+
+let distanceKm;
+
+try {
+  const routeUrl =
+    "https://router.project-osrm.org/route/v1/driving/" +
+    shopData.longitude + "," + shopData.latitude + ";" +
+    deliveryLongitude + "," + deliveryLatitude +
+    "?overview=false";
+
+  const routeResponse = await fetch(routeUrl);
+  const routeResult = await routeResponse.json();
+
+  if(routeResult.code !== "Ok" || !routeResult.routes.length){
+    throw new Error("ไม่พบเส้นทาง");
+  }
+
+  distanceKm = routeResult.routes[0].distance / 1000;
+
+} catch(routeError) {
+  alert("คำนวณระยะทางไม่สำเร็จ กรุณาลองใหม่");
+  checkoutButton.disabled = false;
+  checkoutButton.textContent = "ยืนยันสั่งซื้อ";
+  return;
+}
     const {data, error} = await db.rpc(
       "create_food_order",
       {
