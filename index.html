@@ -1865,7 +1865,8 @@ const history = orders.filter(
 box.textContent =
   "คำสั่งซื้อ: " + order.id +
   " | สถานะ: " + riderStatusNames[order.status] +
-  " | ยอดรวม: " + order.total_amount + " บาท";
+  " | ยอดรวม: " + order.total_amount + " บาท" +
+  " | ค่ารอบไรเดอร์: " + order.rider_earning + " บาท";
 
     myRiderOrders.appendChild(box);
 if(order.status==="assigned"){
