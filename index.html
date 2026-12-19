@@ -2283,10 +2283,27 @@ if(withdrawalError){
       item.style.background = "#f5f5f5";
       item.style.borderRadius = "8px";
 
-      item.textContent =
-        Number(w.amount).toLocaleString("th-TH") +
-        " บาท | " + w.status +
-        " | " + new Date(w.requested_at).toLocaleDateString("th-TH");
+      const statusText = {
+  pending: "รออนุมัติ",
+  approved: "อนุมัติแล้ว รอโอนเงิน",
+  rejected: "ปฏิเสธ",
+  paid: "โอนเงินแล้ว"
+};
+
+item.textContent =
+  Number(w.amount).toLocaleString("th-TH") +
+  " บาท | " + (statusText[w.status] || w.status) +
+  " | วันที่ขอถอน: " +
+  new Date(w.requested_at).toLocaleString("th-TH");
+
+if(w.status === "paid" && w.paid_at){
+  const paidDate = document.createElement("p");
+  paidDate.textContent =
+    "วันที่โอนเงินจริง: " +
+    new Date(w.paid_at).toLocaleString("th-TH");
+
+  item.appendChild(paidDate);
+}
 
       withdrawalHistory.appendChild(item);
     });
