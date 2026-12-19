@@ -1828,16 +1828,48 @@ if(index < steps.length - 1){
       items.appendChild(p);
     });
 
-    const total = document.createElement("strong");
-    total.textContent = "ยอดรวม: " + order.total_amount + " บาท";
+    const foodSubtotal = (order.order_items || []).reduce(
+  (sum, item) =>
+    sum + Number(item.unit_price) * Number(item.quantity), 0
+);
 
-    const payment = document.createElement("p");
-    payment.textContent =
-      "ชำระเงิน: " +
-      (order.payment_method === "cash" ? "เงินสด" : "โอนเงิน");
+const deliveryFee = Number(order.delivery_fee || 0);
 
-    
-    box.append(title, orderNumber, copyButton, orderDate, status, progress, items, total, payment);
+const costBox = document.createElement("div");
+costBox.style.background = "#f1f8f3";
+costBox.style.color = "#000000";
+costBox.style.padding = "12px";
+costBox.style.borderRadius = "8px";
+costBox.style.marginTop = "12px";
+
+const foodCost = document.createElement("p");
+foodCost.textContent = "ค่าอาหาร: " + foodSubtotal + " บาท";
+
+const deliveryCost = document.createElement("p");
+deliveryCost.textContent = "ค่าขนส่ง: " + deliveryFee + " บาท";
+
+const grandTotal = document.createElement("h3");
+grandTotal.textContent =
+  "ยอดที่ต้องชำระ: " + order.total_amount + " บาท";
+
+costBox.append(foodCost, deliveryCost, grandTotal);
+
+const payment = document.createElement("p");
+payment.textContent =
+  "ชำระเงิน: " +
+  (order.payment_method === "cash" ? "เงินสด" : "โอนเงิน");
+
+box.append(
+  title,
+  orderNumber,
+  copyButton,
+  orderDate,
+  status,
+  progress,
+  items,
+  costBox,
+  payment
+);
 if(order.status === "completed" || order.status === "cancelled"){
   historyList.appendChild(box);
 }else{
