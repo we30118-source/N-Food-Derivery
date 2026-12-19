@@ -1052,6 +1052,24 @@ if(data.session){
   await loadProfile(data.session.user);
   await loadMyShops();
   await loadRiderOrders();
+const refreshAvailableButton =
+  document.getElementById("refreshAvailableOrders");
+
+if(refreshAvailableButton){
+  refreshAvailableButton.onclick = async function(){
+
+    this.textContent = "กำลังโหลด...";
+    this.disabled = true;
+
+    try{
+      await loadRiderOrders();
+    }finally{
+      this.textContent = "🔄 โหลดงานใหม่";
+      this.disabled = false;
+    }
+
+  };
+}
 }
 }
 
