@@ -2414,7 +2414,22 @@ history.forEach(order => {
 
 // โหลดรายการเมื่อเปิดหน้า
 loadMyOrders();
+const refreshMyOrdersButton =
+  document.getElementById("refreshMyOrders");
 
+refreshMyOrdersButton.addEventListener("click", async function(){
+
+  this.textContent = "กำลังโหลด...";
+  this.disabled = true;
+
+  try {
+    await loadMyOrders();
+  } finally {
+    this.textContent = "🔄 รีเฟรชรายการ";
+    this.disabled = false;
+  }
+
+});
 
 
 console.log("TEST N FOOD:", window.TEST_NFOOD);
