@@ -1146,7 +1146,13 @@ async function loadSession(){
     await loadProfile(data.session.user);
     await loadMyShops();
     await loadRiderOrders();
+    await loadProfile(data.session.user);
+await loadMyShops();
+await loadRiderOrders();
+await loadAdminWithdrawals();
 
+const refreshAvailableButton =
+  document.getElementById("refreshAvailableOrders");
     const refreshAvailableButton =
       document.getElementById("refreshAvailableOrders");
 
