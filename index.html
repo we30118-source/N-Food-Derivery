@@ -2118,6 +2118,48 @@ if(monthDisplay){
   monthDisplay.textContent =
     monthlyEarning.toLocaleString("th-TH") + " บาท";
 }
+// ประวัติรายได้ย้อนหลังรายเดือน
+const monthlyGroups = {};
+
+history.forEach(order => {
+  if(!order.completed_at) return;
+
+  const date = new Date(order.completed_at);
+
+  const monthKey = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Bangkok",
+    year: "numeric",
+    month: "2-digit"
+  }).format(date);
+
+  monthlyGroups[monthKey] =
+    (monthlyGroups[monthKey] || 0) +
+    Number(order.rider_earning || 0);
+});
+
+const monthlyHistory =
+  document.getElementById("riderMonthlyHistory");
+
+if(monthlyHistory){
+  const months = Object.keys(monthlyGroups).sort().reverse();
+
+  if(months.length === 0){
+    monthlyHistory.textContent = "ยังไม่มีประวัติรายได้";
+  }else{
+    monthlyHistory.textContent = months.map(month => {
+      const date = new Date(month + "-01T12:00:00");
+
+      const monthName = date.toLocaleDateString("th-TH", {
+        month: "long",
+        year: "numeric",
+        timeZone: "Asia/Bangkok"
+      });
+
+      return monthName + " : " +
+        monthlyGroups[month].toLocaleString("th-TH") + " บาท";
+    }).join("\n");
+  }
+}
   if(available.length === 0){
     availableOrders.textContent = "ยังไม่มีงานรอรับ";
   }
