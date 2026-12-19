@@ -225,6 +225,41 @@ style="background:white;color:#168b48;border:1px solid #168b48;padding:10px 15px
      style="padding:12px;background:#e8f5e9;border-radius:8px;font-weight:bold;">
   0 บาท
 </div>
+<h3>🏦 ถอนเงินรายได้ไรเดอร์</h3>
+
+<div style="padding:15px;background:#e3f2fd;border-radius:8px;">
+  <p>ยอดเงินที่ถอนได้</p>
+  <div id="riderAvailableWithdraw"
+       style="font-size:24px;font-weight:bold;color:#168b48;">
+    กำลังตรวจสอบ...
+  </div>
+
+  <input
+    id="riderWithdrawAmount"
+    type="number"
+    min="1"
+    step="0.01"
+    placeholder="กรอกจำนวนเงินที่ต้องการถอน"
+    style="width:100%;padding:12px;margin-top:10px;"
+  >
+
+  <button
+    id="riderWithdrawButton"
+    type="button"
+    onclick="window.requestRiderWithdrawal()"
+    style="width:100%;padding:12px;margin-top:10px;background:#168b48;color:white;border:0;border-radius:8px;"
+  >
+    ส่งคำขอถอนเงิน
+  </button>
+
+  <div id="riderWithdrawMessage"
+       style="margin-top:10px;"></div>
+</div>
+
+<h3>📋 ประวัติการถอนเงิน</h3>
+<div id="riderWithdrawalHistory">
+  กำลังโหลด...
+</div>
 <h3>💰 รายได้วันนี้</h3>
 <div id="riderTodayEarning"
      style="padding:12px;background:#fff3e0;border-radius:8px;font-weight:bold;">
