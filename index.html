@@ -2245,7 +2245,7 @@ const totalEarning = history.reduce(
 // ===== โหลดข้อมูลถอนเงินไรเดอร์ =====
 const {data: withdrawals, error: withdrawalError} = await db
   .from("rider_withdrawals")
-  .select("id, amount, status, requested_at")
+  .select("id, amount, status, requested_at, paid_at")
   .eq("rider_id", currentUser.id)
   .order("requested_at", {ascending:false});
 
