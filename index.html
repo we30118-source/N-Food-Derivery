@@ -2058,6 +2058,19 @@ if(todayDisplay){
   todayDisplay.textContent =
     todayEarning.toLocaleString("th-TH") + " บาท";
 }
+// จำนวนงานที่ส่งสำเร็จวันนี้
+const todayJobs = history.filter(order =>
+  order.completed_at &&
+  new Date(order.completed_at).toLocaleDateString("en-CA", {
+    timeZone: "Asia/Bangkok"
+  }) === today
+).length;
+
+const jobsDisplay = document.getElementById("riderTodayJobs");
+
+if(jobsDisplay){
+  jobsDisplay.textContent = todayJobs + " งาน";
+}
   if(available.length === 0){
     availableOrders.textContent = "ยังไม่มีงานรอรับ";
   }
