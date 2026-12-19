@@ -1273,7 +1273,7 @@ async function updateDeliveryQuote(){
 
     distanceBox.textContent = distanceKm.toFixed(2) + " กม.";
     feeBox.textContent = fee + " บาท";
-    grandBox.textContent = (foodTotal + fee) + " บาท";
+    grandBox.textContent = foodTotal + fee;
     statusBox.textContent = "คำนวณค่าขนส่งเรียบร้อยแล้ว";
 
   }catch(error){
