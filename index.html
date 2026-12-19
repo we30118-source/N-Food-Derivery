@@ -2087,7 +2087,56 @@ const totalEarning = history.reduce(
   (sum, order) => sum + Number(order.rider_earning || 0),
   0
 );
+// ===== โหลดข้อมูลถอนเงินไรเดอร์ =====
+const {data: withdrawals, error: withdrawalError} = await db
+  .from("rider_withdrawals")
+  .select("id, amount, status, requested_at")
+  .eq("rider_id", currentUser.id)
+  .order("requested_at", {ascending:false});
 
+const availableDisplay =
+  document.getElementById("riderAvailableWithdraw");
+
+const withdrawalHistory =
+  document.getElementById("riderWithdrawalHistory");
+
+if(withdrawalError){
+  availableDisplay.textContent = "โหลดข้อมูลไม่สำเร็จ";
+  withdrawalHistory.textContent = withdrawalError.message;
+} else {
+  const reserved = withdrawals
+    .filter(w => ["pending", "approved", "paid"].includes(w.status))
+    .reduce((sum, w) => sum + Number(w.amount), 0);
+
+  const available = Math.max(0, totalEarning - reserved);
+
+  availableDisplay.textContent =
+    available.toLocaleString("th-TH", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    }) + " บาท";
+
+  withdrawalHistory.replaceChildren();
+
+  if(withdrawals.length === 0){
+    withdrawalHistory.textContent = "ยังไม่มีประวัติถอนเงิน";
+  } else {
+    withdrawals.forEach(w => {
+      const item = document.createElement("div");
+      item.style.padding = "10px";
+      item.style.margin = "8px 0";
+      item.style.background = "#f5f5f5";
+      item.style.borderRadius = "8px";
+
+      item.textContent =
+        Number(w.amount).toLocaleString("th-TH") +
+        " บาท | " + w.status +
+        " | " + new Date(w.requested_at).toLocaleDateString("th-TH");
+
+      withdrawalHistory.appendChild(item);
+    });
+  }
+}
 const earningDisplay = document.getElementById("riderTotalEarning");
 
 if(earningDisplay){
