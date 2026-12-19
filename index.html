@@ -2454,9 +2454,16 @@ history.forEach(order => {
   box.style.border = "1px solid #168b48";
   box.style.marginBottom = "10px";
 
-  box.textContent =
+  const completedDate = order.completed_at
+  ? new Date(order.completed_at).toLocaleString("th-TH", {
+      dateStyle: "long",
+      timeStyle: "short"
+    })
+  : "ไม่ระบุวันเวลา";
+
+box.textContent =
   "คำสั่งซื้อ: " + order.id +
-  " | ส่งสำเร็จแล้ว" +
+  " | ส่งสำเร็จเมื่อ: " + completedDate +
   " | ยอดรวม: " + order.total_amount + " บาท" +
   " | ค่ารอบไรเดอร์: " + order.rider_earning + " บาท";
 
