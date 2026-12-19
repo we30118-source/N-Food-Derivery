@@ -2225,9 +2225,10 @@ history.forEach(order => {
   box.style.marginBottom = "10px";
 
   box.textContent =
-    "คำสั่งซื้อ: " + order.id +
-    " | ส่งสำเร็จแล้ว" +
-    " | ยอดรวม: " + order.total_amount + " บาท";
+  "คำสั่งซื้อ: " + order.id +
+  " | ส่งสำเร็จแล้ว" +
+  " | ยอดรวม: " + order.total_amount + " บาท" +
+  " | ค่ารอบไรเดอร์: " + order.rider_earning + " บาท";
 
   riderHistory.appendChild(box);
 });
