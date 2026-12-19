@@ -345,7 +345,12 @@ await loadRiderOrders();
     showMessage("เกิดข้อผิดพลาด: "+e.message);
   }
 };
-
+    
+window.addEventListener("load", function(){
+  if (performance.getEntriesByType("navigation")[0]?.type === "reload") {
+    alert("รีเฟรชหน้าเว็บเรียบร้อยแล้ว ระบบ N FOOD พร้อมใช้งาน");
+  }
+});
 
 async function signOut(){
 const {error}=await db.auth.signOut();
