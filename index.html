@@ -2129,13 +2129,11 @@ const monthlyGroups = {};
 history.forEach(order => {
   if(!order.completed_at) return;
 
-  const date = new Date(order.completed_at);
-
   const monthKey = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Bangkok",
     year: "numeric",
     month: "2-digit"
-  }).format(date);
+  }).format(new Date(order.completed_at));
 
   monthlyGroups[monthKey] =
     (monthlyGroups[monthKey] || 0) +
@@ -2145,26 +2143,63 @@ history.forEach(order => {
 const monthlyHistory =
   document.getElementById("riderMonthlyHistory");
 
-if(monthlyHistory){
-  const months = Object.keys(monthlyGroups).sort().reverse();
+const monthFilter =
+  document.getElementById("riderMonthFilter");
 
-  if(months.length === 0){
-    monthlyHistory.textContent = "ยังไม่มีประวัติรายได้";
-  }else{
-    monthlyHistory.textContent = months.map(month => {
-      const date = new Date(month + "-01T12:00:00");
+const months = Object.keys(monthlyGroups).sort().reverse();
 
-      const monthName = date.toLocaleDateString("th-TH", {
-        month: "long",
-        year: "numeric",
-        timeZone: "Asia/Bangkok"
-      });
+if(monthFilter){
+  monthFilter.innerHTML =
+    '<option value="all">ทุกเดือน</option>';
 
-      return monthName + " : " +
-        monthlyGroups[month].toLocaleString("th-TH") + " บาท";
-    }).join("\n");
-  }
+  months.forEach(month => {
+    const date = new Date(month + "-01T12:00:00");
+
+    const option = document.createElement("option");
+    option.value = month;
+    option.textContent = date.toLocaleDateString("th-TH", {
+      month: "long",
+      year: "numeric"
+    });
+
+    monthFilter.appendChild(option);
+  });
 }
+
+function showMonthlyHistory(){
+  if(!monthlyHistory) return;
+
+  const selectedMonth = monthFilter
+    ? monthFilter.value
+    : "all";
+
+  const selectedMonths = selectedMonth === "all"
+    ? months
+    : months.filter(month => month === selectedMonth);
+
+  if(selectedMonths.length === 0){
+    monthlyHistory.textContent = "ยังไม่มีประวัติรายได้";
+    return;
+  }
+
+  monthlyHistory.textContent = selectedMonths.map(month => {
+    const date = new Date(month + "-01T12:00:00");
+
+    const monthName = date.toLocaleDateString("th-TH", {
+      month: "long",
+      year: "numeric"
+    });
+
+    return monthName + " : " +
+      monthlyGroups[month].toLocaleString("th-TH") + " บาท";
+  }).join("\n");
+}
+
+if(monthFilter){
+  monthFilter.onchange = showMonthlyHistory;
+}
+
+showMonthlyHistory();
   if(available.length === 0){
     availableOrders.textContent = "ยังไม่มีงานรอรับ";
   }
