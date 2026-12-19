@@ -1810,9 +1810,10 @@ const history = orders.filter(
     box.style.marginBottom = "10px";
 
     box.textContent =
-      "คำสั่งซื้อ: " + order.id +
-      " | ยอดรวม: " + order.total_amount +
-      " บาท";
+  "คำสั่งซื้อ: " + order.id +
+  " | ยอดรวม: " + order.total_amount +
+  " บาท" +
+  " | ค่ารอบไรเดอร์: " + order.rider_earning + " บาท";
 
     const address = document.createElement("p");
     address.textContent = "ที่อยู่: " + (order.delivery_address || "-");
