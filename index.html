@@ -1433,13 +1433,30 @@ reportTitle.textContent = "📊 สรุปยอดนำส่งรวมท
 report.appendChild(reportTitle);
 
 const dateLabel = document.createElement("div");
-dateLabel.textContent = "เลือกวันทำการ:";
+dateLabel.textContent = "เลือกช่วงวันทำการ:";
 report.appendChild(dateLabel);
 
-const dateFilter = document.createElement("input");
-dateFilter.type = "date";
-dateFilter.style.cssText = "padding:8px;margin:8px 0;";
-report.appendChild(dateFilter);
+// วันที่เริ่มต้น
+const startDateFilter = document.createElement("input");
+startDateFilter.type = "date";
+startDateFilter.style.cssText = "padding:8px;margin:8px 5px 8px 0;";
+report.appendChild(startDateFilter);
+
+// วันที่สิ้นสุด
+const endDateFilter = document.createElement("input");
+endDateFilter.type = "date";
+endDateFilter.style.cssText = "padding:8px;margin:8px 0;";
+report.appendChild(endDateFilter);
+
+// กรองข้อมูลตามช่วงวันที่
+function getFilteredRows(){
+  return data.filter(r =>
+    (!startDateFilter.value ||
+      r.business_date >= startDateFilter.value) &&
+    (!endDateFilter.value ||
+      r.business_date <= endDateFilter.value)
+  );
+}
 
 const reportDetail = document.createElement("div");
 reportDetail.style.whiteSpace = "pre-line";
