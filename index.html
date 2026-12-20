@@ -1599,10 +1599,71 @@ async function loadAdminRemittances(){
       history.appendChild(row);
     });
 
+    
     item.appendChild(history);
     list.appendChild(item);
   });
+
+  // ===== ประวัติการรับเงินนำส่งจากไรเดอร์ =====
+  const paymentHistory = document.createElement("section");
+  paymentHistory.style.cssText =
+    "margin-top:20px;padding:15px;background:#eef4f8;border-radius:10px;";
+
+  const historyTitle = document.createElement("h3");
+  historyTitle.textContent = "📜 ประวัติการรับเงินนำส่ง";
+  paymentHistory.appendChild(historyTitle);
+
+  const {data: payments, error: historyError} = await db.rpc(
+    "get_admin_rider_remittance_history"
+  );
+
+  if(historyError){
+
+    const errorText = document.createElement("p");
+    errorText.textContent =
+      "โหลดประวัติไม่สำเร็จ: " + historyError.message;
+
+    paymentHistory.appendChild(errorText);
+
+  }else if(!payments || payments.length === 0){
+
+    const emptyText = document.createElement("p");
+    emptyText.textContent = "ยังไม่มีประวัติการรับเงิน";
+
+    paymentHistory.appendChild(emptyText);
+
+  }else{
+
+    payments.forEach(p => {
+
+      const row = document.createElement("div");
+      row.style.cssText =
+        "padding:12px;margin:8px 0;background:white;border-radius:8px;";
+
+      const detail = document.createElement("div");
+      detail.style.whiteSpace = "pre-line";
+
+      detail.textContent =
+        "ไรเดอร์: " + p.rider_name +
+        "\nวันที่รับเงิน: " +
+        new Date(p.received_at).toLocaleString("th-TH") +
+        "\nวันทำการ: " +
+        new Date(p.business_date).toLocaleDateString("th-TH") +
+        "\nวิธีรับเงิน: " +
+        (p.payment_method === "cash" ? "เงินสด" : "เงินโอน") +
+        "\nจำนวนเงิน: " +
+        Number(p.amount).toFixed(2) + " บาท" +
+        "\nผู้บันทึก: " + p.received_by_name +
+        "\nหมายเหตุ: " + (p.note || "-");
+
+      row.appendChild(detail);
+      paymentHistory.appendChild(row);
+    });
+  }
+
+  list.appendChild(paymentHistory);
 }
+
 
 let customerFoods = [];
 let cartItems = [];
