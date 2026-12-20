@@ -70,7 +70,70 @@ style="background:#168b48;color:white;">
 <div id="message"></div>
 <div id="message"></div>
 </section>
+<!-- ===== แบบฟอร์มสมัครไรเดอร์ ===== -->
+<section class="panel" id="riderApplicationPanel"
+         style="display:none;">
 
+  <h2>🛵 สมัครเป็นไรเดอร์ N FOOD</h2>
+
+  <label>ชื่อ-นามสกุล</label>
+  <input id="riderFullName" type="text" required>
+
+  <label>เบอร์โทรศัพท์</label>
+  <input id="riderPhone" type="tel"
+         maxlength="10" required>
+
+  <label>ที่อยู่ปัจจุบัน</label>
+  <textarea id="riderAddress" required></textarea>
+
+  <label>ประเภทรถ</label>
+  <select id="riderVehicle" required>
+    <option value="">เลือกประเภทรถ</option>
+    <option value="motorcycle">รถจักรยานยนต์</option>
+    <option value="car">รถยนต์</option>
+  </select>
+
+  <label>ทะเบียนรถ</label>
+  <input id="riderPlate" type="text" required>
+
+  <h3>📷 เอกสารและรูปถ่าย</h3>
+
+  <label>ภาพใบขับขี่ด้านหน้า</label>
+  <input id="riderLicenseFront"
+         type="file" accept="image/*" required>
+
+  <label>ภาพใบขับขี่ด้านหลัง</label>
+  <input id="riderLicenseBack"
+         type="file" accept="image/*">
+
+  <label>ภาพถ่ายครึ่งตัว</label>
+  <input id="riderPortrait"
+         type="file" accept="image/*" required>
+
+  <h3>🏦 บัญชีธนาคารรับค่าตอบแทน</h3>
+
+  <label>ธนาคาร</label>
+  <input id="riderBank" type="text" required>
+
+  <label>ชื่อบัญชี</label>
+  <input id="riderAccountName" type="text" required>
+
+  <label>เลขที่บัญชี</label>
+  <input id="riderAccountNumber"
+         type="text" inputmode="numeric" required>
+
+  <label>ภาพหน้าสมุดบัญชี (ถ้ามี)</label>
+  <input id="riderBankImage"
+         type="file" accept="image/*">
+
+  <button type="button"
+          onclick="submitRiderApplication()">
+    ส่งใบสมัครไรเดอร์
+  </button>
+
+  <p id="riderApplicationMessage"></p>
+
+</section>
 <section class="panel" id="profilePanel">
 <h2>📝 ข้อมูลส่วนตัว</h2>
 <p class="small">กรุณากรอกชื่อและเบอร์โทรศัพท์ก่อนเริ่มใช้บริการ</p>
