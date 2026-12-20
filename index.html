@@ -93,6 +93,25 @@ function testLoginButton() {
   </div>
 
 </section>
+
+<!-- ===== ADMIN บัญชีรับเงินนำส่งจากไรเดอร์ ===== -->
+<section class="panel" id="adminRemittancePanel"
+         style="display:none;">
+
+  <h2>💰 บัญชีรับเงินนำส่งจากไรเดอร์</h2>
+
+  <button type="button"
+          onclick="loadAdminRemittances()"
+          style="padding:10px;background:#168b48;color:white;border:0;border-radius:8px;">
+    🔄 รีเฟรชบัญชีนำส่ง
+  </button>
+
+  <div id="adminRemittanceList" style="margin-top:15px;">
+    กำลังโหลด...
+  </div>
+
+</section>
+
 <section class="panel" id="shopPanel">
 <h2>🏪 สมัครเป็นร้านค้า</h2>
 <p class="small">กรอกข้อมูลร้านค้าของคุณเพื่อเริ่มต้นใช้งาน N FOOD</p>
