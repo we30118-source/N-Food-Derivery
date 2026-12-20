@@ -1678,7 +1678,18 @@ csvRows.push([
 
   report.appendChild(exportButton);
 list.appendChild(report);
+// ===== โหลดประวัติการรับเงินทั้งหมด =====
+const {
+  data: allRemittancePayments,
+  error: remittanceHistoryError
+} = await db.rpc("get_admin_rider_remittance_history");
 
+if(remittanceHistoryError){
+  console.error(
+    "โหลดประวัติการรับเงินไม่สำเร็จ:",
+    remittanceHistoryError.message
+  );
+}
   // ===== แสดงกล่องไรเดอร์ =====
   riderGroups.forEach(r => {
 
