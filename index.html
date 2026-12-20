@@ -1507,7 +1507,8 @@ function renderGrandSummary(){
     (totalDue - totalReceived).toFixed(2) + " บาท";
 }
 
-dateFilter.onchange = renderGrandSummary;
+startDateFilter.onchange = renderGrandSummary;
+endDateFilter.onchange = renderGrandSummary;
 renderGrandSummary();
   // ===== ปุ่มดาวน์โหลดรายงาน CSV =====
   const exportButton = document.createElement("button");
