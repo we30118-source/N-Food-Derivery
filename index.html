@@ -1602,7 +1602,60 @@ list.appendChild(report);
 
     item.appendChild(title);
     item.appendChild(detail);
+    // ===== รายงานแยกตามวันทำการ =====
+    const dailyTitle = document.createElement("h4");
+    dailyTitle.textContent = "📅 รายละเอียดแยกตามวัน";
+    item.appendChild(dailyTitle);
 
+    const dailyGroups = new Map();
+
+    r.records.forEach(record => {
+      const date = record.business_date;
+
+      if(!dailyGroups.has(date)){
+        dailyGroups.set(date, {
+          cash_due: 0,
+          cash_received: 0,
+          transfer_due: 0,
+          transfer_received: 0
+        });
+      }
+
+      const daily = dailyGroups.get(date);
+
+      if(record.payment_method === "cash"){
+        daily.cash_due += Number(record.amount_due);
+        daily.cash_received += Number(record.amount_received);
+      }else if(record.payment_method === "bank_transfer"){
+        daily.transfer_due += Number(record.amount_due);
+        daily.transfer_received += Number(record.amount_received);
+      }
+    });
+
+    [...dailyGroups.entries()]
+      .sort((a,b) => b[0].localeCompare(a[0]))
+      .forEach(([date,daily]) => {
+
+        const dailyDetail = document.createElement("div");
+        dailyDetail.style.cssText =
+          "padding:10px;margin:8px 0;background:white;border-radius:8px;";
+
+        dailyDetail.style.whiteSpace = "pre-line";
+
+        dailyDetail.textContent =
+          "วันทำการ: " +
+          new Date(date + "T00:00:00").toLocaleDateString("th-TH") +
+          "\nเงินสด: " + daily.cash_due.toFixed(2) +
+          " | รับแล้ว: " + daily.cash_received.toFixed(2) +
+          " | ค้าง: " +
+          (daily.cash_due - daily.cash_received).toFixed(2) +
+          "\nเงินโอน: " + daily.transfer_due.toFixed(2) +
+          " | รับแล้ว: " + daily.transfer_received.toFixed(2) +
+          " | ค้าง: " +
+          (daily.transfer_due - daily.transfer_received).toFixed(2);
+
+        item.appendChild(dailyDetail);
+      });
     // ===== ปุ่มรับเงินสด =====
     const cashButton = document.createElement("button");
     cashButton.textContent = "💵 บันทึกรับเงินสด";
