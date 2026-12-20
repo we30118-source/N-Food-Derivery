@@ -2912,8 +2912,138 @@ calculateDeliveryRoutes();
 }
   if(order.status==="delivering"){
 
+  // ===== ส่วนเลือกวิธีรับเงิน =====
+  const paymentBox = document.createElement("div");
+  paymentBox.style.cssText =
+    "padding:12px;margin:12px 0;border:1px solid #168b48;border-radius:10px;";
+
+  const paymentTitle = document.createElement("h4");
+  paymentTitle.textContent = "💰 รับชำระเงินจากลูกค้า";
+  paymentBox.appendChild(paymentTitle);
+
+  const paymentStatus = document.createElement("p");
+  paymentBox.appendChild(paymentStatus);
+
+  const cashButton = document.createElement("button");
+  cashButton.textContent = "💵 เงินสด";
+  cashButton.style.cssText =
+    "padding:12px;margin:5px;background:#168b48;color:white;border:0;border-radius:8px;";
+
+  const transferButton = document.createElement("button");
+  transferButton.textContent = "🏦 โอนเงิน";
+  transferButton.style.cssText =
+    "padding:12px;margin:5px;background:#168b48;color:white;border:0;border-radius:8px;";
+
+  paymentBox.append(cashButton, transferButton);
+
+  const confirmPaymentButton = document.createElement("button");
+  confirmPaymentButton.textContent = "✅ ยืนยันว่าได้รับเงินครบแล้ว";
+  confirmPaymentButton.style.cssText =
+    "width:100%;padding:12px;margin-top:10px;background:#e68a16;color:white;border:0;border-radius:8px;";
+
+  paymentBox.appendChild(confirmPaymentButton);
+
+  const paymentConfirmed =
+    !!order.payment_confirmed_at &&
+    order.payment_confirmed_by === currentUser.id;
+
+  if(order.payment_method === "cash"){
+    paymentStatus.textContent = "วิธีรับเงิน: เงินสด";
+  }else if(order.payment_method === "bank_transfer"){
+    paymentStatus.textContent = "วิธีรับเงิน: โอนเงิน";
+  }else{
+    paymentStatus.textContent = "กรุณาเลือกวิธีรับเงิน";
+  }
+
+  if(paymentConfirmed){
+    paymentStatus.textContent += " | ยืนยันรับเงินแล้ว";
+    confirmPaymentButton.style.display = "none";
+  }
+
+  async function choosePaymentMethod(method, button){
+
+    cashButton.disabled = true;
+    transferButton.disabled = true;
+
+    button.textContent = "กำลังบันทึก...";
+
+    const {data,error} = await db.rpc(
+      "set_order_payment_method",
+      {
+        p_order_id: order.id,
+        p_payment_method: method
+      }
+    );
+
+    if(error){
+      alert("บันทึกวิธีรับเงินไม่สำเร็จ: " + error.message);
+      await loadRiderOrders();
+      return;
+    }
+
+    if(data === true){
+      await loadRiderOrders();
+    }else{
+      alert("ไม่สามารถเปลี่ยนวิธีรับเงินได้");
+      await loadRiderOrders();
+    }
+  }
+
+  cashButton.onclick = function(){
+    choosePaymentMethod("cash",cashButton);
+  };
+
+  transferButton.onclick = function(){
+    choosePaymentMethod("bank_transfer",transferButton);
+  };
+
+  confirmPaymentButton.onclick = async function(){
+
+    if(!order.payment_method){
+      alert("กรุณาเลือกวิธีรับเงินก่อน");
+      return;
+    }
+
+    const message = order.payment_method === "cash"
+      ? "ยืนยันว่าได้รับเงินสดจากลูกค้าครบแล้วใช่หรือไม่?"
+      : "ยืนยันว่าตรวจสอบยอดเงินเข้าบัญชีแล้วใช่หรือไม่?";
+
+    if(!confirm(message)) return;
+
+    confirmPaymentButton.disabled = true;
+    confirmPaymentButton.textContent = "กำลังยืนยัน...";
+
+    const {data,error} = await db.rpc(
+      "confirm_order_payment",
+      {p_order_id: order.id}
+    );
+
+    if(error){
+      alert("ยืนยันรับเงินไม่สำเร็จ: " + error.message);
+    }else if(data === true){
+      alert("ยืนยันรับเงินสำเร็จ");
+    }else{
+      alert("ไม่สามารถยืนยันรับเงินได้");
+    }
+
+    await loadRiderOrders();
+  };
+
+  box.appendChild(paymentBox);
+
+  // ===== ปุ่มส่งอาหารสำเร็จ =====
   const doneButton = document.createElement("button");
-  doneButton.textContent = "📦 ส่งอาหารสำเร็จ";
+
+  doneButton.textContent = paymentConfirmed
+    ? "📦 ส่งอาหารสำเร็จ"
+    : "🔒 กรุณายืนยันรับเงินก่อน";
+
+  doneButton.disabled = !paymentConfirmed;
+
+  doneButton.style.cssText =
+    "width:100%;padding:12px;margin:10px 0;background:" +
+    (paymentConfirmed ? "#168b48" : "#999") +
+    ";color:white;border:0;border-radius:8px;";
 
   doneButton.onclick = async function(){
 
@@ -2922,7 +3052,7 @@ calculateDeliveryRoutes();
     doneButton.disabled = true;
     doneButton.textContent = "กำลังบันทึก...";
 
-    const {data, error} = await db.rpc(
+    const {data,error} = await db.rpc(
       "complete_delivery",
       {p_order_id: order.id}
     );
