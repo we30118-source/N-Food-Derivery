@@ -1356,7 +1356,22 @@ async function loadAdminRemittances(){
 
   panel.style.display = "block";
   list.textContent = "กำลังโหลดบัญชีนำส่งเงิน...";
+  // คำนวณยอดนำส่งของวันทำการปัจจุบัน
+  const businessDate = new Date(
+    Date.now() + 7 * 60 * 60 * 1000 - 3 * 60 * 60 * 1000
+  ).toISOString().slice(0,10);
 
+  const {error: refreshError} = await db.rpc(
+    "refresh_rider_remittances",
+    {
+      p_business_date: businessDate
+    }
+  );
+
+  if(refreshError){
+    list.textContent = "คำนวณยอดนำส่งไม่สำเร็จ: " + refreshError.message;
+    return;
+  }
   const {data, error} = await db.rpc(
     "get_admin_rider_remittances"
   );
