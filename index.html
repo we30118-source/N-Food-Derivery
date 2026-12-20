@@ -1619,7 +1619,8 @@ csvRows.push([
     const a = document.createElement("a");
     a.href = url;
     a.download = "N-Food-Remittance-" +
-      (selectedDate || "All-Dates") + ".csv";
+  (startDateFilter.value || "Start") + "-to-" +
+  (endDateFilter.value || "End") + ".csv";
     a.click();
     URL.revokeObjectURL(url);
   };
