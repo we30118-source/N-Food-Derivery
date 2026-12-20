@@ -2009,7 +2009,10 @@ async function loadAdminWeeklyPayouts(){
     return;
   }
 
-  console.log("รายการจ่ายเงินรายสัปดาห์:", data);
+  alert(
+  "โหลดรายการจ่ายรายสัปดาห์สำเร็จ จำนวน " +
+  data.length + " รายการ"
+);
 }
 
 let customerFoods = [];
