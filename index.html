@@ -1336,68 +1336,272 @@ async function loadAdminWithdrawals(){
   });
 }
 riderGroups.forEach(r => {
+// ===== โหลดบัญชีรับเงินนำส่งจากไรเดอร์สำหรับแอดมิน =====
+async function loadAdminRemittances(){
 
-  const item = document.createElement("div");
+  const panel = document.getElementById("adminRemittancePanel");
+  const list = document.getElementById("adminRemittanceList");
 
-  item.style.cssText =
-    "padding:15px;margin:12px 0;background:#f5f5f5;border-radius:10px;";
+  if(!panel || !list || !currentUser) return;
 
-  const title = document.createElement("h3");
-  title.textContent = "ไรเดอร์: " + r.rider_name;
+  const {data: profile, error: profileError} = await db
+    .from("profiles")
+    .select("role")
+    .eq("id", currentUser.id)
+    .single();
 
-  const detail = document.createElement("div");
+  if(profileError || profile?.role !== "admin"){
+    panel.style.display = "none";
+    return;
+  }
 
-  detail.style.whiteSpace = "pre-line";
+  panel.style.display = "block";
+  list.textContent = "กำลังโหลดบัญชีนำส่งเงิน...";
 
-  detail.textContent =
-    "💵 เงินสดที่ต้องนำส่ง: " +
-    r.cash_due.toFixed(2) + " บาท" +
-    "\nรับเงินสดแล้ว: " +
-    r.cash_received.toFixed(2) + " บาท" +
-    "\n\n🏦 เงินโอนที่ต้องนำส่ง: " +
-    r.transfer_due.toFixed(2) + " บาท" +
-    "\nรับเงินโอนแล้ว: " +
-    r.transfer_received.toFixed(2) + " บาท" +
-    "\n\nยอดนำส่งรวม: " +
-    (r.cash_due + r.transfer_due).toFixed(2) + " บาท" +
-    "\nรับแล้วรวม: " +
-    (r.cash_received + r.transfer_received).toFixed(2) + " บาท" +
-    "\nคงเหลือรวม: " +
-    r.total_balance.toFixed(2) + " บาท";
+  const businessDate = new Date(
+    Date.now() + 7 * 60 * 60 * 1000 - 3 * 60 * 60 * 1000
+  ).toISOString().slice(0,10);
 
-  const history = document.createElement("details");
-  history.style.marginTop = "12px";
+  const {error: refreshError} = await db.rpc(
+    "refresh_rider_remittances",
+    {p_business_date: businessDate}
+  );
 
-  const summary = document.createElement("summary");
-  summary.textContent = "📅 ดูรายละเอียดแยกตามวัน";
+  if(refreshError){
+    list.textContent = "คำนวณยอดนำส่งไม่สำเร็จ: " + refreshError.message;
+    return;
+  }
 
-  history.appendChild(summary);
+  const {data, error} = await db.rpc(
+    "get_admin_rider_remittances"
+  );
 
-  r.records.forEach(record => {
+  if(error){
+    list.textContent = "โหลดไม่สำเร็จ: " + error.message;
+    return;
+  }
 
-    const row = document.createElement("p");
+  list.replaceChildren();
 
-    row.style.cssText =
-      "padding:8px;background:white;border-radius:6px;";
+  if(!data || data.length === 0){
+    list.textContent = "ยังไม่มีรายการนำส่งเงิน";
+    return;
+  }
 
-    row.textContent =
-      new Date(record.business_date).toLocaleDateString("th-TH") +
-      " | " +
-      (record.payment_method === "cash" ? "เงินสด" : "เงินโอน") +
-      " | ต้องนำส่ง " +
-      Number(record.amount_due).toFixed(2) +
-      " | รับแล้ว " +
-      Number(record.amount_received).toFixed(2) +
-      " | คงเหลือ " +
-      Number(record.balance).toFixed(2) +
-      " บาท";
+  // ===== รวมยอดแยกตามไรเดอร์ =====
+  const riderGroups = new Map();
 
-    history.appendChild(row);
+  data.forEach(r => {
+
+    if(!riderGroups.has(r.rider_id)){
+      riderGroups.set(r.rider_id, {
+        rider_id: r.rider_id,
+        rider_name: r.rider_name,
+        cash_due: 0,
+        cash_received: 0,
+        transfer_due: 0,
+        transfer_received: 0,
+        total_balance: 0,
+        records: []
+      });
+    }
+
+    const rider = riderGroups.get(r.rider_id);
+
+    const due = Number(r.amount_due);
+    const received = Number(r.amount_received);
+
+    if(r.payment_method === "cash"){
+      rider.cash_due += due;
+      rider.cash_received += received;
+    }else{
+      rider.transfer_due += due;
+      rider.transfer_received += received;
+    }
+
+    rider.total_balance += Number(r.balance);
+    rider.records.push(r);
   });
 
-  item.append(title, detail, history);
-  list.appendChild(item);
-});
+  // ===== แสดงกล่องไรเดอร์ =====
+  riderGroups.forEach(r => {
+
+    const item = document.createElement("div");
+    item.style.cssText =
+      "padding:15px;margin:12px 0;background:#f5f5f5;border-radius:10px;";
+
+    const title = document.createElement("h3");
+    title.textContent = "ไรเดอร์: " + r.rider_name;
+
+    const detail = document.createElement("div");
+    detail.style.whiteSpace = "pre-line";
+
+    detail.textContent =
+      "💵 เงินสดที่ต้องนำส่ง: " +
+      r.cash_due.toFixed(2) + " บาท" +
+      "\nรับเงินสดแล้ว: " +
+      r.cash_received.toFixed(2) + " บาท" +
+      "\nคงเหลือเงินสด: " +
+      (r.cash_due - r.cash_received).toFixed(2) + " บาท" +
+      "\n\n🏦 เงินโอนที่ต้องนำส่ง: " +
+      r.transfer_due.toFixed(2) + " บาท" +
+      "\nรับเงินโอนแล้ว: " +
+      r.transfer_received.toFixed(2) + " บาท" +
+      "\nคงเหลือเงินโอน: " +
+      (r.transfer_due - r.transfer_received).toFixed(2) + " บาท" +
+      "\n\nยอดนำส่งรวม: " +
+      (r.cash_due + r.transfer_due).toFixed(2) + " บาท" +
+      "\nรับแล้วรวม: " +
+      (r.cash_received + r.transfer_received).toFixed(2) + " บาท" +
+      "\nคงเหลือรวม: " +
+      r.total_balance.toFixed(2) + " บาท";
+
+    item.appendChild(title);
+    item.appendChild(detail);
+
+    // ===== ปุ่มรับเงินสด =====
+    const cashButton = document.createElement("button");
+    cashButton.textContent = "💵 บันทึกรับเงินสด";
+    cashButton.style.cssText =
+      "padding:10px;margin:8px 5px 8px 0;background:#168b48;color:white;border:0;border-radius:8px;";
+
+    cashButton.disabled =
+      (r.cash_due - r.cash_received) <= 0;
+
+    cashButton.onclick = async function(){
+
+      const amountText = prompt(
+        "กรอกจำนวนเงินสดที่ได้รับจากไรเดอร์ (บาท)"
+      );
+
+      if(amountText === null) return;
+
+      const amount = Number(amountText);
+
+      if(!Number.isFinite(amount) || amount <= 0){
+        alert("กรุณากรอกจำนวนเงินให้ถูกต้อง");
+        return;
+      }
+
+      const note = prompt("หมายเหตุ (ไม่บังคับ)") || null;
+
+      if(!confirm("ยืนยันว่ารับเงินสดจำนวน " + amount.toFixed(2) + " บาทแล้วใช่หรือไม่?")){
+        return;
+      }
+
+      cashButton.disabled = true;
+      cashButton.textContent = "กำลังบันทึก...";
+
+      const {error: paymentError} = await db.rpc(
+        "record_rider_remittance_payment_fifo",
+        {
+          p_rider_id: r.rider_id,
+          p_payment_method: "cash",
+          p_amount: amount,
+          p_note: note
+        }
+      );
+
+      if(paymentError){
+        alert("บันทึกไม่สำเร็จ: " + paymentError.message);
+        cashButton.disabled = false;
+        cashButton.textContent = "💵 บันทึกรับเงินสด";
+        return;
+      }
+
+      alert("บันทึกรับเงินสดสำเร็จ");
+      await loadAdminRemittances();
+    };
+
+    // ===== ปุ่มรับเงินโอน =====
+    const transferButton = document.createElement("button");
+    transferButton.textContent = "🏦 บันทึกรับเงินโอน";
+    transferButton.style.cssText =
+      "padding:10px;margin:8px 5px;background:#1769aa;color:white;border:0;border-radius:8px;";
+
+    transferButton.disabled =
+      (r.transfer_due - r.transfer_received) <= 0;
+
+    transferButton.onclick = async function(){
+
+      const amountText = prompt(
+        "กรอกจำนวนเงินโอนที่ได้รับจากไรเดอร์ (บาท)"
+      );
+
+      if(amountText === null) return;
+
+      const amount = Number(amountText);
+
+      if(!Number.isFinite(amount) || amount <= 0){
+        alert("กรุณากรอกจำนวนเงินให้ถูกต้อง");
+        return;
+      }
+
+      const note = prompt("หมายเหตุ (ไม่บังคับ)") || null;
+
+      if(!confirm("ยืนยันว่าได้รับเงินโอนจำนวน " + amount.toFixed(2) + " บาทแล้วใช่หรือไม่?")){
+        return;
+      }
+
+      transferButton.disabled = true;
+      transferButton.textContent = "กำลังบันทึก...";
+
+      const {error: paymentError} = await db.rpc(
+        "record_rider_remittance_payment_fifo",
+        {
+          p_rider_id: r.rider_id,
+          p_payment_method: "bank_transfer",
+          p_amount: amount,
+          p_note: note
+        }
+      );
+
+      if(paymentError){
+        alert("บันทึกไม่สำเร็จ: " + paymentError.message);
+        transferButton.disabled = false;
+        transferButton.textContent = "🏦 บันทึกรับเงินโอน";
+        return;
+      }
+
+      alert("บันทึกรับเงินโอนสำเร็จ");
+      await loadAdminRemittances();
+    };
+
+    item.appendChild(cashButton);
+    item.appendChild(transferButton);
+
+    // ===== รายละเอียดแยกตามวัน =====
+    const history = document.createElement("details");
+    history.style.marginTop = "12px";
+
+    const summary = document.createElement("summary");
+    summary.textContent = "📅 ดูรายละเอียดแยกตามวัน";
+    history.appendChild(summary);
+
+    r.records.forEach(record => {
+
+      const row = document.createElement("p");
+      row.style.cssText =
+        "padding:8px;background:white;border-radius:6px;";
+
+      row.textContent =
+        new Date(record.business_date).toLocaleDateString("th-TH") +
+        " | " +
+        (record.payment_method === "cash" ? "เงินสด" : "เงินโอน") +
+        " | ต้องนำส่ง " +
+        Number(record.amount_due).toFixed(2) +
+        " | รับแล้ว " +
+        Number(record.amount_received).toFixed(2) +
+        " | คงเหลือ " +
+        Number(record.balance).toFixed(2) +
+        " บาท";
+
+      history.appendChild(row);
+    });
+
+    item.appendChild(history);
+    list.appendChild(item);
+  });
 }
 
 let customerFoods = [];
