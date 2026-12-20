@@ -1604,6 +1604,7 @@ async function loadAdminRemittances(){
     list.appendChild(item);
   });
 
+
   // ===== ประวัติการรับเงินนำส่งจากไรเดอร์ =====
   const paymentHistory = document.createElement("section");
   paymentHistory.style.cssText =
@@ -1625,43 +1626,104 @@ async function loadAdminRemittances(){
 
     paymentHistory.appendChild(errorText);
 
-  }else if(!payments || payments.length === 0){
-
-    const emptyText = document.createElement("p");
-    emptyText.textContent = "ยังไม่มีประวัติการรับเงิน";
-
-    paymentHistory.appendChild(emptyText);
-
   }else{
 
-    payments.forEach(p => {
+    const filterDate = document.createElement("input");
+    filterDate.type = "date";
+    filterDate.style.cssText =
+      "padding:10px;width:100%;margin:8px 0;box-sizing:border-box;";
 
-      const row = document.createElement("div");
-      row.style.cssText =
-        "padding:12px;margin:8px 0;background:white;border-radius:8px;";
+    const filterRider = document.createElement("select");
+    filterRider.style.cssText =
+      "padding:10px;width:100%;margin:8px 0;";
 
-      const detail = document.createElement("div");
-      detail.style.whiteSpace = "pre-line";
+    const allOption = document.createElement("option");
+    allOption.value = "";
+    allOption.textContent = "ไรเดอร์ทุกคน";
+    filterRider.appendChild(allOption);
 
-      detail.textContent =
-        "ไรเดอร์: " + p.rider_name +
-        "\nวันที่รับเงิน: " +
-        new Date(p.received_at).toLocaleString("th-TH") +
-        "\nวันทำการ: " +
-        new Date(p.business_date).toLocaleDateString("th-TH") +
-        "\nวิธีรับเงิน: " +
-        (p.payment_method === "cash" ? "เงินสด" : "เงินโอน") +
-        "\nจำนวนเงิน: " +
-        Number(p.amount).toFixed(2) + " บาท" +
-        "\nผู้บันทึก: " + p.received_by_name +
-        "\nหมายเหตุ: " + (p.note || "-");
+    const riderNames = [...new Set(
+      (payments || []).map(p => p.rider_name)
+    )].sort();
 
-      row.appendChild(detail);
-      paymentHistory.appendChild(row);
+    riderNames.forEach(name => {
+      const option = document.createElement("option");
+      option.value = name;
+      option.textContent = name;
+      filterRider.appendChild(option);
     });
+
+    const resultList = document.createElement("div");
+
+    function renderPaymentHistory(){
+
+      resultList.replaceChildren();
+
+      const filtered = (payments || []).filter(p => {
+
+        const dateMatch =
+          !filterDate.value ||
+          p.business_date === filterDate.value;
+
+        const riderMatch =
+          !filterRider.value ||
+          p.rider_name === filterRider.value;
+
+        return dateMatch && riderMatch;
+      });
+
+      if(filtered.length === 0){
+        resultList.textContent = "ไม่พบประวัติการรับเงิน";
+        return;
+      }
+
+      filtered.forEach(p => {
+
+        const row = document.createElement("div");
+        row.style.cssText =
+          "padding:12px;margin:8px 0;background:white;border-radius:8px;";
+
+        const detail = document.createElement("div");
+        detail.style.whiteSpace = "pre-line";
+
+        detail.textContent =
+          "ไรเดอร์: " + p.rider_name +
+          "\nวันที่รับเงิน: " +
+          new Date(p.received_at).toLocaleString("th-TH") +
+          "\nวันทำการ: " +
+          new Date(p.business_date).toLocaleDateString("th-TH") +
+          "\nวิธีรับเงิน: " +
+          (p.payment_method === "cash" ? "เงินสด" : "เงินโอน") +
+          "\nจำนวนเงิน: " +
+          Number(p.amount).toFixed(2) + " บาท" +
+          "\nผู้บันทึก: " + p.received_by_name +
+          "\nหมายเหตุ: " + (p.note || "-");
+
+        row.appendChild(detail);
+        resultList.appendChild(row);
+      });
+    }
+
+    const dateLabel = document.createElement("p");
+    dateLabel.textContent = "📅 เลือกวันทำการ";
+
+    const riderLabel = document.createElement("p");
+    riderLabel.textContent = "🛵 เลือกไรเดอร์";
+
+    filterDate.onchange = renderPaymentHistory;
+    filterRider.onchange = renderPaymentHistory;
+
+    paymentHistory.appendChild(dateLabel);
+    paymentHistory.appendChild(filterDate);
+    paymentHistory.appendChild(riderLabel);
+    paymentHistory.appendChild(filterRider);
+    paymentHistory.appendChild(resultList);
+
+    renderPaymentHistory();
   }
 
   list.appendChild(paymentHistory);
+
 }
 
 
