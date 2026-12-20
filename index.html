@@ -2000,6 +2000,18 @@ item.appendChild(paymentHistory);
 // ===== ระบบจ่ายเงินไรเดอร์รายสัปดาห์ =====
 async function loadAdminWeeklyPayouts(){
 
+  // สร้างหรือปรับปรุงยอดจ่ายของสัปดาห์ที่ทดสอบ
+  const { data: refreshData, error: refreshError } =
+    await db.rpc("refresh_rider_weekly_payouts", {
+      p_week_start: "2026-12-14"
+    });
+
+  if(refreshError){
+    alert("สร้างยอดจ่ายไม่สำเร็จ: " + refreshError.message);
+    return;
+  }
+
+  // โหลดรายการยอดจ่าย
   const { data, error } = await db.rpc(
     "get_admin_rider_weekly_payouts"
   );
@@ -2010,11 +2022,12 @@ async function loadAdminWeeklyPayouts(){
   }
 
   alert(
-  "โหลดรายการจ่ายรายสัปดาห์สำเร็จ จำนวน " +
-  data.length + " รายการ"
-);
-}
+    "สร้างยอดจ่ายสำเร็จ\nจำนวนรายการ: " +
+    data.length
+  );
 
+  console.log("รายการจ่ายเงินรายสัปดาห์:", data);
+}
 let customerFoods = [];
 let cartItems = [];
 let cartShopId = null;
