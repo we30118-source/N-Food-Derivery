@@ -1035,9 +1035,16 @@ async function loadShopOrders(){
       "ที่อยู่จัดส่ง: " + order.delivery_address;
 
     const payment = document.createElement("p");
-    payment.textContent =
-      "ชำระเงิน: " +
-      (order.payment_method === "cash" ? "เงินสด" : "โอนเงิน");
+
+let paymentText = "รอไรเดอร์เลือกวิธีชำระเงิน";
+
+if (order.payment_method === "cash") {
+  paymentText = "เงินสด";
+} else if (order.payment_method === "bank_transfer") {
+  paymentText = "โอนเงิน";
+}
+
+payment.textContent = "วิธีชำระเงิน: " + paymentText;
 
     const items = document.createElement("div");
 
