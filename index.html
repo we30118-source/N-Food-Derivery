@@ -1518,11 +1518,7 @@ renderGrandSummary();
 
   exportButton.onclick = () => {
 
-    const selectedDate = dateFilter.value;
-
-    const rows = data.filter(r =>
-      !selectedDate || r.business_date === selectedDate
-    );
+    const rows = getFilteredRows();
 
     const csvRows = [
       ["วันทำการ","ชื่อไรเดอร์","วิธีรับเงิน","ยอดต้องนำส่ง","รับแล้ว","คงเหลือ"]
