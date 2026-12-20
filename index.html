@@ -1484,6 +1484,59 @@ async function testRiderApplications(){
   alert("เชื่อมต่อสำเร็จ พบใบสมัครทั้งหมด " +
         (data?.length || 0) + " รายการ");
 }
+// ===== โหลดใบสมัครไรเดอร์สำหรับแอดมิน =====
+async function loadAdminRiderApplications(){
+
+  if(!currentUser){
+    alert("กรุณาเข้าสู่ระบบก่อน");
+    return;
+  }
+
+  const {data: profile, error: profileError} = await db
+    .from("profiles")
+    .select("role")
+    .eq("id", currentUser.id)
+    .single();
+
+  if(profileError || profile?.role !== "admin"){
+    alert("ไม่มีสิทธิ์แอดมิน");
+    return;
+  }
+
+  const panel = document.getElementById(
+    "adminRiderApplicationPanel"
+  );
+
+  const list = document.getElementById(
+    "adminRiderApplicationList"
+  );
+
+  if(!panel || !list){
+    alert("ไม่พบส่วนแสดงใบสมัคร");
+    return;
+  }
+
+  panel.style.display = "block";
+  list.textContent = "กำลังโหลดใบสมัคร...";
+
+  const {data, error} = await db.rpc(
+    "get_admin_rider_applications"
+  );
+
+  if(error){
+    list.textContent =
+      "โหลดใบสมัครไม่สำเร็จ: " + error.message;
+    return;
+  }
+
+  if(!data || data.length === 0){
+    list.textContent = "ยังไม่มีใบสมัครไรเดอร์";
+    return;
+  }
+
+  list.textContent =
+    "พบใบสมัครทั้งหมด " + data.length + " รายการ";
+}
 // ===== โหลดบัญชีรับเงินนำส่งจากไรเดอร์สำหรับแอดมิน =====
 async function loadAdminRemittances(){
 
