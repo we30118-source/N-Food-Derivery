@@ -1431,7 +1431,32 @@ async function loadAdminWithdrawals(){
     list.appendChild(item);
   });
 }
+// ===== ทดสอบโหลดใบสมัครไรเดอร์ =====
+async function testRiderApplications(){
 
+  const {data: profile, error: profileError} = await db
+    .from("profiles")
+    .select("role")
+    .eq("id", currentUser.id)
+    .single();
+
+  if(profileError || profile?.role !== "admin"){
+    alert("ไม่มีสิทธิ์แอดมิน");
+    return;
+  }
+
+  const {data, error} = await db.rpc(
+    "get_admin_rider_applications"
+  );
+
+  if(error){
+    alert("โหลดใบสมัครไม่สำเร็จ: " + error.message);
+    return;
+  }
+
+  alert("เชื่อมต่อสำเร็จ พบใบสมัครทั้งหมด " +
+        (data?.length || 0) + " รายการ");
+}
 // ===== โหลดบัญชีรับเงินนำส่งจากไรเดอร์สำหรับแอดมิน =====
 async function loadAdminRemittances(){
 
