@@ -1947,6 +1947,50 @@ const {data: remittancePayments, error: remittanceHistoryError} =
 
     
     item.appendChild(history);
+      // ===== ประวัติการรับเงินจริงของไรเดอร์คนนี้ =====
+const paymentHistory = document.createElement("details");
+paymentHistory.style.marginTop = "12px";
+
+const paymentSummary = document.createElement("summary");
+paymentSummary.textContent = "📜 ดูประวัติการรับเงินจริง";
+paymentHistory.appendChild(paymentSummary);
+
+if(remittanceHistoryError){
+  const errorText = document.createElement("p");
+  errorText.textContent =
+    "โหลดประวัติไม่สำเร็จ: " + remittanceHistoryError.message;
+  paymentHistory.appendChild(errorText);
+}else{
+  const riderPayments = (remittancePayments || []).filter(
+    p => p.rider_name === r.rider_name
+  );
+
+  if(riderPayments.length === 0){
+    const emptyText = document.createElement("p");
+    emptyText.textContent = "ยังไม่มีประวัติรับเงิน";
+    paymentHistory.appendChild(emptyText);
+  }else{
+    riderPayments.forEach(p => {
+      const row = document.createElement("div");
+      row.style.cssText =
+        "padding:10px;margin:8px 0;background:white;border-radius:8px;";
+      row.style.whiteSpace = "pre-line";
+      row.textContent =
+        "วันที่รับเงิน: " +
+        new Date(p.received_at).toLocaleString("th-TH") +
+        "\nวันทำการ: " +
+        new Date(p.business_date + "T00:00:00").toLocaleDateString("th-TH") +
+        "\nวิธีรับเงิน: " +
+        (p.payment_method === "cash" ? "เงินสด" : "เงินโอน") +
+        "\nจำนวนเงิน: " + Number(p.amount).toFixed(2) + " บาท" +
+        "\nผู้บันทึก: " + p.received_by_name +
+        "\nหมายเหตุ: " + (p.note || "-");
+      paymentHistory.appendChild(row);
+    });
+  }
+}
+
+item.appendChild(paymentHistory);
     list.appendChild(item);
   });
 
