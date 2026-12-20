@@ -1534,16 +1534,64 @@ renderGrandSummary();
         balance.toFixed(2)
       ]);
     });
+    // ===== สรุปยอดแยกตามไรเดอร์ใน CSV =====
+    const riderSummary = new Map();
 
-    csvRows.push([]);
-    csvRows.push([
-      "",
-      "รวมทั้งหมด",
-      "",
-      totalDue.toFixed(2),
-      totalReceived.toFixed(2),
-      totalBalance.toFixed(2)
-    ]);
+    rows.forEach(r => {
+      if(!riderSummary.has(r.rider_id)){
+        riderSummary.set(r.rider_id, {
+          name: r.rider_name,
+          due: 0,
+          received: 0,
+          balance: 0
+        });
+      }
+
+      const rider = riderSummary.get(r.rider_id);
+      rider.due += Number(r.amount_due);
+      rider.received += Number(r.amount_received);
+      rider.balance += Number(r.balance);
+    });
+
+csvRows.push([]);
+csvRows.push([
+  "",
+  "สรุปแยกตามไรเดอร์",
+  "",
+  "",
+  "",
+  ""
+]);
+
+csvRows.push([
+  "",
+  "ชื่อไรเดอร์",
+  "",
+  "ยอดต้องนำส่ง",
+  "รับแล้ว",
+  "คงเหลือ"
+]);
+
+riderSummary.forEach(r => {
+  csvRows.push([
+    "",
+    r.name,
+    "",
+    r.due.toFixed(2),
+    r.received.toFixed(2),
+    r.balance.toFixed(2)
+  ]);
+});
+
+csvRows.push([]);
+csvRows.push([
+  "",
+  "รวมทั้งหมด",
+  "",
+  totalDue.toFixed(2),
+  totalReceived.toFixed(2),
+  totalBalance.toFixed(2)
+]);
 
     const csv = "\uFEFF" + csvRows.map(row =>
       row.map(value =>
