@@ -1494,7 +1494,55 @@ function renderGrandSummary(){
 
 dateFilter.onchange = renderGrandSummary;
 renderGrandSummary();
+  // ===== ปุ่มดาวน์โหลดรายงาน CSV =====
+  const exportButton = document.createElement("button");
+  exportButton.textContent = "📥 ดาวน์โหลดรายงาน CSV";
+  exportButton.style.cssText =
+    "padding:10px;margin:10px 0;background:#168b48;color:white;border:0;border-radius:8px;";
 
+  exportButton.onclick = () => {
+
+    const selectedDate = dateFilter.value;
+
+    const rows = data.filter(r =>
+      !selectedDate || r.business_date === selectedDate
+    );
+
+    const csvRows = [
+      ["วันทำการ","ชื่อไรเดอร์","วิธีรับเงิน","ยอดต้องนำส่ง","รับแล้ว","คงเหลือ"]
+    ];
+
+    rows.forEach(r => {
+      csvRows.push([
+        r.business_date,
+        r.rider_name,
+        r.payment_method === "cash" ? "เงินสด" : "เงินโอน",
+        Number(r.amount_due).toFixed(2),
+        Number(r.amount_received).toFixed(2),
+        Number(r.balance).toFixed(2)
+      ]);
+    });
+
+    const csv = "\uFEFF" + csvRows.map(row =>
+      row.map(value =>
+        '"' + String(value).replace(/"/g, '""') + '"'
+      ).join(",")
+    ).join("\r\n");
+
+    const blob = new Blob([csv], {
+      type: "text/csv;charset=utf-8;"
+    });
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "N-Food-Remittance-" +
+      (selectedDate || "All-Dates") + ".csv";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  report.appendChild(exportButton);
 list.appendChild(report);
 
   // ===== แสดงกล่องไรเดอร์ =====
