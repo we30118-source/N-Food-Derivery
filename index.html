@@ -1512,16 +1512,38 @@ renderGrandSummary();
       ["วันทำการ","ชื่อไรเดอร์","วิธีรับเงิน","ยอดต้องนำส่ง","รับแล้ว","คงเหลือ"]
     ];
 
+        let totalDue = 0;
+    let totalReceived = 0;
+    let totalBalance = 0;
+
     rows.forEach(r => {
+      const due = Number(r.amount_due);
+      const received = Number(r.amount_received);
+      const balance = Number(r.balance);
+
+      totalDue += due;
+      totalReceived += received;
+      totalBalance += balance;
+
       csvRows.push([
         r.business_date,
         r.rider_name,
         r.payment_method === "cash" ? "เงินสด" : "เงินโอน",
-        Number(r.amount_due).toFixed(2),
-        Number(r.amount_received).toFixed(2),
-        Number(r.balance).toFixed(2)
+        due.toFixed(2),
+        received.toFixed(2),
+        balance.toFixed(2)
       ]);
     });
+
+    csvRows.push([]);
+    csvRows.push([
+      "",
+      "รวมทั้งหมด",
+      "",
+      totalDue.toFixed(2),
+      totalReceived.toFixed(2),
+      totalBalance.toFixed(2)
+    ]);
 
     const csv = "\uFEFF" + csvRows.map(row =>
       row.map(value =>
