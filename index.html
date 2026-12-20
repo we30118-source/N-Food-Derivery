@@ -1423,6 +1423,55 @@ async function loadAdminRemittances(){
     rider.records.push(r);
   });
 
+  // ===== สรุปยอดนำส่งรวมทุกไรเดอร์ =====
+  let grandCashDue = 0;
+  let grandCashReceived = 0;
+  let grandTransferDue = 0;
+  let grandTransferReceived = 0;
+  let grandBalance = 0;
+
+  riderGroups.forEach(r => {
+    grandCashDue += r.cash_due;
+    grandCashReceived += r.cash_received;
+    grandTransferDue += r.transfer_due;
+    grandTransferReceived += r.transfer_received;
+    grandBalance += r.total_balance;
+  });
+
+  const report = document.createElement("div");
+  report.style.cssText =
+    "padding:15px;margin:15px 0;background:#e8f5e9;border-radius:10px;";
+
+  const reportTitle = document.createElement("h3");
+  reportTitle.textContent = "📊 สรุปยอดนำส่งรวมทุกไรเดอร์";
+  report.appendChild(reportTitle);
+
+  const reportDetail = document.createElement("div");
+  reportDetail.style.whiteSpace = "pre-line";
+
+  reportDetail.textContent =
+    "💵 เงินสดที่ต้องนำส่ง: " +
+    grandCashDue.toFixed(2) + " บาท" +
+    "\nรับเงินสดแล้ว: " +
+    grandCashReceived.toFixed(2) + " บาท" +
+    "\nเงินสดคงเหลือ: " +
+    (grandCashDue - grandCashReceived).toFixed(2) + " บาท" +
+    "\n\n🏦 เงินโอนที่ต้องนำส่ง: " +
+    grandTransferDue.toFixed(2) + " บาท" +
+    "\nรับเงินโอนแล้ว: " +
+    grandTransferReceived.toFixed(2) + " บาท" +
+    "\nเงินโอนคงเหลือ: " +
+    (grandTransferDue - grandTransferReceived).toFixed(2) + " บาท" +
+    "\n\nยอดนำส่งรวม: " +
+    (grandCashDue + grandTransferDue).toFixed(2) + " บาท" +
+    "\nรับเงินแล้วรวม: " +
+    (grandCashReceived + grandTransferReceived).toFixed(2) + " บาท" +
+    "\nคงเหลือรวม: " +
+    grandBalance.toFixed(2) + " บาท";
+
+  report.appendChild(reportDetail);
+  list.appendChild(report);
+
   // ===== แสดงกล่องไรเดอร์ =====
   riderGroups.forEach(r => {
 
