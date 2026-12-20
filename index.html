@@ -2011,35 +2011,111 @@ item.appendChild(paymentHistory);
 }
 
 // ===== ระบบจ่ายเงินไรเดอร์รายสัปดาห์ =====
+// ===== ระบบจ่ายเงินไรเดอร์รายสัปดาห์ =====
 async function loadAdminWeeklyPayouts(){
 
-  // สร้างหรือปรับปรุงยอดจ่ายของสัปดาห์ที่ทดสอบ
-  const { data: refreshData, error: refreshError } =
-    await db.rpc("refresh_rider_weekly_payouts", {
-      p_week_start: "2026-12-14"
-    });
+  const panel = document.getElementById("adminWeeklyPayoutPanel");
+  const list = document.getElementById("adminWeeklyPayoutList");
 
-  if(refreshError){
-    alert("สร้างยอดจ่ายไม่สำเร็จ: " + refreshError.message);
-    return;
-  }
+  if(!panel || !list) return;
 
-  // โหลดรายการยอดจ่าย
+  panel.style.display = "block";
+  list.textContent = "กำลังโหลดข้อมูล...";
+
   const { data, error } = await db.rpc(
     "get_admin_rider_weekly_payouts"
   );
 
   if(error){
-    alert("โหลดรายการจ่ายเงินไม่สำเร็จ: " + error.message);
+    list.textContent =
+      "โหลดรายการไม่สำเร็จ: " + error.message;
     return;
   }
 
-  alert(
-    "สร้างยอดจ่ายสำเร็จ\nจำนวนรายการ: " +
-    data.length
-  );
+  list.innerHTML = "";
 
-  console.log("รายการจ่ายเงินรายสัปดาห์:", data);
+  if(!data || data.length === 0){
+    list.textContent = "ยังไม่มีรายการจ่ายเงิน";
+    return;
+  }
+
+  data.forEach(p => {
+
+    const item = document.createElement("div");
+    item.style.cssText =
+      "padding:14px;margin:12px 0;background:#f5f5f5;border-radius:10px;";
+
+    const detail = document.createElement("div");
+
+    detail.style.whiteSpace = "pre-line";
+    detail.textContent =
+      "ไรเดอร์: " + (p.rider_name || "-") +
+      "\nรอบสัปดาห์: " +
+      new Date(p.week_start + "T00:00:00").toLocaleDateString("th-TH") +
+      " - " +
+      new Date(p.week_end + "T00:00:00").toLocaleDateString("th-TH") +
+      "\nจำนวนออเดอร์: " + p.total_orders +
+      "\nยอดที่ต้องจ่าย: " +
+      Number(p.total_earning).toFixed(2) + " บาท" +
+      "\nสถานะ: " +
+      (p.status === "paid" ? "จ่ายแล้ว" : "รอจ่าย");
+
+    if(p.status === "paid"){
+      detail.textContent +=
+        "\nวันที่จ่าย: " +
+        (p.paid_at
+          ? new Date(p.paid_at).toLocaleString("th-TH")
+          : "-") +
+        "\nผู้ยืนยัน: " + (p.paid_by_name || "-") +
+        "\nหมายเหตุ: " + (p.note || "-");
+    }
+
+    item.appendChild(detail);
+
+    if(p.status === "pending"){
+
+      const paidBtn = document.createElement("button");
+      paidBtn.textContent = "ยืนยันจ่ายเงินเต็มจำนวน";
+      paidBtn.style.cssText =
+        "margin-top:12px;padding:10px;background:#168b48;color:white;border:0;border-radius:8px;";
+
+      paidBtn.onclick = async () => {
+
+        const confirmed = confirm(
+          "ยืนยันว่าโอนเงินให้ไรเดอร์ครบ " +
+          Number(p.total_earning).toFixed(2) +
+          " บาทแล้วใช่หรือไม่?"
+        );
+
+        if(!confirmed) return;
+
+        paidBtn.disabled = true;
+        paidBtn.textContent = "กำลังบันทึก...";
+
+        const { error: payError } = await db.rpc(
+          "mark_rider_weekly_payout_paid",
+          {
+            p_payout_id: p.payout_id,
+            p_note: null
+          }
+        );
+
+        if(payError){
+          alert("บันทึกไม่สำเร็จ: " + payError.message);
+          paidBtn.disabled = false;
+          paidBtn.textContent = "ยืนยันจ่ายเงินเต็มจำนวน";
+          return;
+        }
+
+        alert("บันทึกการจ่ายเงินสำเร็จ");
+        await loadAdminWeeklyPayouts();
+      };
+
+      item.appendChild(paidBtn);
+    }
+
+    list.appendChild(item);
+  });
 }
 let customerFoods = [];
 let cartItems = [];
