@@ -3284,6 +3284,89 @@ if(monthFilter){
 }
 
 showMonthlyHistory();
+    // ===== โหลดรายได้ไรเดอร์รายสัปดาห์ =====
+async function loadMyWeeklyPayouts(){
+
+  const summary = document.getElementById("riderWeeklyEarning");
+  const historyBox = document.getElementById("riderWeeklyHistory");
+
+  if(!summary || !historyBox) return;
+
+  summary.textContent = "กำลังโหลด...";
+  historyBox.textContent = "กำลังโหลด...";
+
+  const { data, error } = await db.rpc(
+    "get_my_weekly_payouts"
+  );
+
+  if(error){
+    summary.textContent = "โหลดรายได้ไม่สำเร็จ";
+    historyBox.textContent = error.message;
+    return;
+  }
+
+  if(!data || data.length === 0){
+    summary.textContent = "ยังไม่มีรายการรายได้รายสัปดาห์";
+    historyBox.textContent = "ยังไม่มีประวัติรอบจ่าย";
+    return;
+  }
+
+  const latest = data[0];
+
+  summary.textContent =
+    "รอบวันที่ " +
+    new Date(latest.week_start + "T00:00:00").toLocaleDateString("th-TH") +
+    " - " +
+    new Date(latest.week_end + "T00:00:00").toLocaleDateString("th-TH") +
+    "\nจำนวนงาน: " + latest.total_orders + " งาน" +
+    "\nรายได้รวม: " +
+    Number(latest.total_earning).toFixed(2) + " บาท" +
+    "\nสถานะ: " +
+    (latest.status === "paid" ? "จ่ายแล้ว" : "รอจ่าย");
+
+  if(latest.status === "paid" && latest.paid_at){
+    summary.textContent +=
+      "\nวันที่ได้รับเงิน: " +
+      new Date(latest.paid_at).toLocaleString("th-TH");
+  }
+
+  historyBox.innerHTML = "";
+
+  data.forEach(p => {
+
+    const item = document.createElement("div");
+
+    item.style.cssText =
+      "padding:12px;margin:10px 0;background:white;border:1px solid #ddd;border-radius:8px;";
+
+    item.style.whiteSpace = "pre-line";
+
+    item.textContent =
+      "รอบวันที่ " +
+      new Date(p.week_start + "T00:00:00").toLocaleDateString("th-TH") +
+      " - " +
+      new Date(p.week_end + "T00:00:00").toLocaleDateString("th-TH") +
+      "\nจำนวนงาน: " + p.total_orders + " งาน" +
+      "\nรายได้: " +
+      Number(p.total_earning).toFixed(2) + " บาท" +
+      "\nสถานะ: " +
+      (p.status === "paid" ? "จ่ายแล้ว" : "รอจ่าย");
+
+    if(p.paid_at){
+      item.textContent +=
+        "\nวันที่จ่าย: " +
+        new Date(p.paid_at).toLocaleString("th-TH");
+    }
+
+    if(p.note){
+      item.textContent += "\nหมายเหตุ: " + p.note;
+    }
+
+    historyBox.appendChild(item);
+  });
+}
+
+loadMyWeeklyPayouts();
 // ดาวน์โหลดรายงานรายได้ไรเดอร์
 window.downloadRiderReport = function(){
 
