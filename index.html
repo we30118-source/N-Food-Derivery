@@ -2158,7 +2158,45 @@ if(refreshError){
       item.appendChild(paidBtn);
     }
 
-    list.appendChild(item);
+        list.appendChild(item);
+  });
+
+  // ===== ประวัติการจ่ายเงินรายสัปดาห์ =====
+  const paidHistory = data.filter(p => p.status === "paid");
+
+  const historyTitle = document.createElement("h3");
+  historyTitle.textContent = "📜 ประวัติการจ่ายเงินย้อนหลัง";
+  historyTitle.style.marginTop = "20px";
+  list.appendChild(historyTitle);
+
+  if(paidHistory.length === 0){
+    const empty = document.createElement("p");
+    empty.textContent = "ยังไม่มีประวัติการจ่ายเงิน";
+    list.appendChild(empty);
+  }
+
+  paidHistory.forEach(p => {
+    const historyItem = document.createElement("div");
+
+    historyItem.style.cssText =
+      "padding:12px;margin:10px 0;background:#e8f5e9;border-radius:8px;";
+
+    historyItem.style.whiteSpace = "pre-line";
+
+    historyItem.textContent =
+      "ไรเดอร์: " + (p.rider_name || "-") +
+      "\nรอบสัปดาห์: " +
+      new Date(p.week_start + "T00:00:00").toLocaleDateString("th-TH") +
+      " - " +
+      new Date(p.week_end + "T00:00:00").toLocaleDateString("th-TH") +
+      "\nจำนวนออเดอร์: " + p.total_orders +
+      "\nยอดที่จ่าย: " + Number(p.total_earning).toFixed(2) + " บาท" +
+      "\nวันที่จ่าย: " +
+      (p.paid_at ? new Date(p.paid_at).toLocaleString("th-TH") : "-") +
+      "\nผู้ยืนยัน: " + (p.paid_by_name || "-") +
+      "\nหมายเหตุ: " + (p.note || "-");
+
+    list.appendChild(historyItem);
   });
 }
 let customerFoods = [];
