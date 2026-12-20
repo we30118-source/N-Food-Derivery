@@ -1469,9 +1469,7 @@ function renderGrandSummary(){
   let transferDue = 0;
   let transferReceived = 0;
 
-  data.filter(r =>
-    !dateFilter.value || r.business_date === dateFilter.value
-  ).forEach(r => {
+  getFilteredRows().forEach(r => {
 
     const due = Number(r.amount_due);
     const received = Number(r.amount_received);
