@@ -1642,14 +1642,7 @@ if(deliveryLatitude === null || deliveryLongitude === null){
   alert("กรุณาเลือกตำแหน่งบ้านบนแผนที่ก่อนสั่งซื้อ");
   return;
 }
-    const paymentMethod = document.querySelector(
-      'input[name="paymentMethod"]:checked'
-    )?.value;
-
-    if(!paymentMethod){
-      alert("กรุณาเลือกวิธีชำระเงิน");
-      return;
-    }
+    
 
     const {data: userData, error: userError} =
       await db.auth.getUser();
