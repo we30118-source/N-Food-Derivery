@@ -1706,14 +1706,13 @@ try {
     const {data, error} = await db.rpc(
       "create_food_order",
       {
-        p_shop_id: cartShopId,
-        p_delivery_address: address,
-        p_payment_method: paymentMethod,
-p_items: items,
-p_latitude: deliveryLatitude,
-p_longitude: deliveryLongitude,
-p_distance_km: distanceKm
-      }
+  p_shop_id: cartShopId,
+  p_delivery_address: address,
+  p_items: items,
+  p_latitude: deliveryLatitude,
+  p_longitude: deliveryLongitude,
+  p_distance_km: distanceKm
+}
     );
 
     if(error){
