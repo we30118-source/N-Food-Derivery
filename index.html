@@ -1602,7 +1602,8 @@ list.appendChild(report);
 
     item.appendChild(title);
     item.appendChild(detail);
-    // ===== รายงานแยกตามวันทำการ =====
+    
+        // ===== รายงานแยกตามวันทำการ =====
     const dailyTitle = document.createElement("h4");
     dailyTitle.textContent = "📅 รายละเอียดแยกตามวัน";
     item.appendChild(dailyTitle);
@@ -1632,30 +1633,64 @@ list.appendChild(report);
       }
     });
 
-    [...dailyGroups.entries()]
-      .sort((a,b) => b[0].localeCompare(a[0]))
-      .forEach(([date,daily]) => {
+    const dailyDateFilter = document.createElement("select");
+    dailyDateFilter.style.cssText =
+      "padding:9px;margin:8px 0;width:100%;";
 
-        const dailyDetail = document.createElement("div");
-        dailyDetail.style.cssText =
-          "padding:10px;margin:8px 0;background:white;border-radius:8px;";
+    dailyDateFilter.add(new Option("แสดงทุกวัน", ""));
 
-        dailyDetail.style.whiteSpace = "pre-line";
-
-        dailyDetail.textContent =
-          "วันทำการ: " +
-          new Date(date + "T00:00:00").toLocaleDateString("th-TH") +
-          "\nเงินสด: " + daily.cash_due.toFixed(2) +
-          " | รับแล้ว: " + daily.cash_received.toFixed(2) +
-          " | ค้าง: " +
-          (daily.cash_due - daily.cash_received).toFixed(2) +
-          "\nเงินโอน: " + daily.transfer_due.toFixed(2) +
-          " | รับแล้ว: " + daily.transfer_received.toFixed(2) +
-          " | ค้าง: " +
-          (daily.transfer_due - daily.transfer_received).toFixed(2);
-
-        item.appendChild(dailyDetail);
+    [...dailyGroups.keys()]
+      .sort((a,b) => b.localeCompare(a))
+      .forEach(date => {
+        dailyDateFilter.add(new Option(
+          new Date(date + "T00:00:00").toLocaleDateString("th-TH"),
+          date
+        ));
       });
+
+    item.appendChild(dailyDateFilter);
+
+    const dailyResult = document.createElement("div");
+    item.appendChild(dailyResult);
+
+    function renderDailyDetails(){
+
+      dailyResult.replaceChildren();
+
+      const selectedDate = dailyDateFilter.value;
+
+      [...dailyGroups.entries()]
+        .filter(([date]) =>
+          !selectedDate || date === selectedDate
+        )
+        .sort((a,b) => b[0].localeCompare(a[0]))
+        .forEach(([date,daily]) => {
+
+          const dailyDetail = document.createElement("div");
+          dailyDetail.style.cssText =
+            "padding:10px;margin:8px 0;background:white;border-radius:8px;";
+
+          dailyDetail.style.whiteSpace = "pre-line";
+
+          dailyDetail.textContent =
+            "วันทำการ: " +
+            new Date(date + "T00:00:00").toLocaleDateString("th-TH") +
+            "\nเงินสด: " + daily.cash_due.toFixed(2) +
+            " | รับแล้ว: " + daily.cash_received.toFixed(2) +
+            " | ค้าง: " +
+            (daily.cash_due - daily.cash_received).toFixed(2) +
+            "\nเงินโอน: " + daily.transfer_due.toFixed(2) +
+            " | รับแล้ว: " + daily.transfer_received.toFixed(2) +
+            " | ค้าง: " +
+            (daily.transfer_due - daily.transfer_received).toFixed(2);
+
+          dailyResult.appendChild(dailyDetail);
+        });
+    }
+
+    dailyDateFilter.onchange = renderDailyDetails;
+    renderDailyDetails();
+      
     // ===== ปุ่มรับเงินสด =====
     const cashButton = document.createElement("button");
     cashButton.textContent = "💵 บันทึกรับเงินสด";
