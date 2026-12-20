@@ -1335,95 +1335,6 @@ async function loadAdminWithdrawals(){
     list.appendChild(item);
   });
 }
-// ===== โหลดบัญชีรับเงินนำส่งจากไรเดอร์สำหรับแอดมิน =====
-async function loadAdminRemittances(){
-
-  const panel = document.getElementById("adminRemittancePanel");
-  const list = document.getElementById("adminRemittanceList");
-
-  if(!panel || !list || !currentUser) return;
-
-  const {data: profile, error: profileError} = await db
-    .from("profiles")
-    .select("role")
-    .eq("id", currentUser.id)
-    .single();
-
-  if(profileError || profile?.role !== "admin"){
-    panel.style.display = "none";
-    return;
-  }
-
-  panel.style.display = "block";
-  list.textContent = "กำลังโหลดบัญชีนำส่งเงิน...";
-  // คำนวณยอดนำส่งของวันทำการปัจจุบัน
-  const businessDate = new Date(
-    Date.now() + 7 * 60 * 60 * 1000 - 3 * 60 * 60 * 1000
-  ).toISOString().slice(0,10);
-
-  const {error: refreshError} = await db.rpc(
-    "refresh_rider_remittances",
-    {
-      p_business_date: businessDate
-    }
-  );
-
-  if(refreshError){
-    list.textContent = "คำนวณยอดนำส่งไม่สำเร็จ: " + refreshError.message;
-    return;
-  }
-  const {data, error} = await db.rpc(
-    "get_admin_rider_remittances"
-  );
-
-  if(error){
-    list.textContent = "โหลดไม่สำเร็จ: " + error.message;
-    return;
-  }
-
-  list.replaceChildren();
-
-  if(!data || data.length === 0){
-    list.textContent = "ยังไม่มีรายการนำส่งเงิน";
-    return;
-  }
-
-  // ===== รวมยอดนำส่งแยกตามไรเดอร์ =====
-const riderGroups = new Map();
-
-data.forEach(r => {
-
-  if(!riderGroups.has(r.rider_id)){
-    riderGroups.set(r.rider_id, {
-      rider_name: r.rider_name,
-      cash_due: 0,
-      cash_received: 0,
-      transfer_due: 0,
-      transfer_received: 0,
-      total_balance: 0,
-      records: []
-    });
-  }
-
-  const rider = riderGroups.get(r.rider_id);
-
-  const due = Number(r.amount_due);
-  const received = Number(r.amount_received);
-
-  if(r.payment_method === "cash"){
-    rider.cash_due += due;
-    rider.cash_received += received;
-  }else{
-    rider.transfer_due += due;
-    rider.transfer_received += received;
-  }
-
-  rider.total_balance += Number(r.balance);
-
-  rider.records.push(r);
-});
-
-// ===== แสดงหนึ่งกล่องต่อไรเดอร์ =====
 riderGroups.forEach(r => {
 
   const item = document.createElement("div");
@@ -1488,6 +1399,7 @@ riderGroups.forEach(r => {
   list.appendChild(item);
 });
 }
+
 let customerFoods = [];
 let cartItems = [];
 let cartShopId = null;
