@@ -2036,10 +2036,27 @@ async function loadAdminWeeklyPayouts(){
 
   panel.style.display = "block";
   list.textContent = "กำลังโหลดข้อมูล...";
+// คำนวณวันจันทร์ของสัปดาห์ก่อนหน้าอัตโนมัติ
+const today = new Date();
+
+const currentMonday = new Date(
+  today.getFullYear(),
+  today.getMonth(),
+  today.getDate() - ((today.getDay() + 6) % 7)
+);
+
+const previousMonday = new Date(currentMonday);
+previousMonday.setDate(previousMonday.getDate() - 7);
+
+const weekStart =
+  previousMonday.getFullYear() + "-" +
+  String(previousMonday.getMonth() + 1).padStart(2, "0") + "-" +
+  String(previousMonday.getDate()).padStart(2, "0");
+
 const { error: refreshError } = await db.rpc(
   "refresh_rider_weekly_payouts",
   {
-    p_week_start: "2026-12-14"
+    p_week_start: weekStart
   }
 );
 
