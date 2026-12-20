@@ -2025,7 +2025,19 @@ async function loadAdminWeeklyPayouts(){
 
   panel.style.display = "block";
   list.textContent = "กำลังโหลดข้อมูล...";
+const { error: refreshError } = await db.rpc(
+  "refresh_rider_weekly_payouts",
+  {
+    p_week_start: "2026-12-14"
+  }
+);
 
+if(refreshError){
+  list.textContent =
+    "คำนวณยอดรายสัปดาห์ไม่สำเร็จ: " +
+    refreshError.message;
+  return;
+}
   const { data, error } = await db.rpc(
     "get_admin_rider_weekly_payouts"
   );
