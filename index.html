@@ -1997,7 +1997,20 @@ item.appendChild(paymentHistory);
 
   
 }
+// ===== ระบบจ่ายเงินไรเดอร์รายสัปดาห์ =====
+async function loadAdminWeeklyPayouts(){
 
+  const { data, error } = await db.rpc(
+    "get_admin_rider_weekly_payouts"
+  );
+
+  if(error){
+    alert("โหลดรายการจ่ายเงินไม่สำเร็จ: " + error.message);
+    return;
+  }
+
+  console.log("รายการจ่ายเงินรายสัปดาห์:", data);
+}
 
 let customerFoods = [];
 let cartItems = [];
