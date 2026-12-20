@@ -1531,13 +1531,98 @@ async function loadAdminRiderApplications(){
     return;
   }
 
+  list.innerHTML = "";
+
   if(!data || data.length === 0){
     list.textContent = "ยังไม่มีใบสมัครไรเดอร์";
     return;
   }
 
-  list.textContent =
+  const heading = document.createElement("p");
+  heading.textContent =
     "พบใบสมัครทั้งหมด " + data.length + " รายการ";
+  list.appendChild(heading);
+
+  // สร้างลิงก์รูปภาพจาก Private Storage
+  async function showDocument(title, path, container){
+
+    if(!path) return;
+
+    const {data: file, error: fileError} = await db
+      .storage
+      .from("rider-documents")
+      .createSignedUrl(path, 300);
+
+    if(fileError || !file?.signedUrl){
+      const errorText = document.createElement("p");
+      errorText.textContent = title + ": เปิดเอกสารไม่ได้";
+      container.appendChild(errorText);
+      return;
+    }
+
+    const label = document.createElement("p");
+    label.textContent = title;
+    container.appendChild(label);
+
+    const img = document.createElement("img");
+    img.src = file.signedUrl;
+    img.alt = title;
+    img.style.cssText =
+      "display:block;width:100%;max-width:320px;margin:8px 0 16px;border-radius:8px;";
+
+    container.appendChild(img);
+  }
+
+  for(const app of data){
+
+    const card = document.createElement("div");
+    card.style.cssText =
+      "padding:15px;margin:12px 0;background:#f5f5f5;border-radius:10px;border:1px solid #ddd;";
+
+    const title = document.createElement("h3");
+    title.textContent = app.full_name;
+    card.appendChild(title);
+
+    const detail = document.createElement("p");
+    detail.style.whiteSpace = "pre-line";
+    detail.textContent =
+      "เบอร์โทร: " + app.phone +
+      "\nที่อยู่: " + app.address +
+      "\nประเภทรถ: " + app.vehicle_type +
+      "\nทะเบียนรถ: " + app.vehicle_plate +
+      "\nธนาคาร: " + app.bank_name +
+      "\nชื่อบัญชี: " + app.bank_account_name +
+      "\nเลขบัญชี: " + app.bank_account_number +
+      "\nสถานะ: " + app.status;
+
+    card.appendChild(detail);
+
+    await showDocument(
+      "ใบขับขี่ด้านหน้า",
+      app.license_front_path,
+      card
+    );
+
+    await showDocument(
+      "ใบขับขี่ด้านหลัง",
+      app.license_back_path,
+      card
+    );
+
+    await showDocument(
+      "ภาพถ่ายครึ่งตัว",
+      app.portrait_path,
+      card
+    );
+
+    await showDocument(
+      "ภาพหน้าสมุดบัญชี",
+      app.bank_image_path,
+      card
+    );
+
+    list.appendChild(card);
+  }
 }
 // ===== โหลดบัญชีรับเงินนำส่งจากไรเดอร์สำหรับแอดมิน =====
 async function loadAdminRemittances(){
