@@ -1457,7 +1457,58 @@ function getFilteredRows(){
       r.business_date <= endDateFilter.value)
   );
 }
+// ===== ปุ่มเลือกช่วงเวลารายงาน =====
+const quickFilter = document.createElement("div");
+quickFilter.style.cssText = "margin:10px 0;";
 
+function setReportRange(type){
+
+  // วันทำการไทยเริ่ม 03:00 น.
+  const today = new Date(
+    Date.now() + 4 * 60 * 60 * 1000
+  ).toISOString().slice(0,10);
+
+  const date = new Date(today + "T00:00:00Z");
+
+  let start = new Date(date);
+  let end = new Date(date);
+
+  if(type === "week"){
+    const day = (date.getUTCDay() + 6) % 7;
+    start.setUTCDate(date.getUTCDate() - day);
+    end.setUTCDate(start.getUTCDate() + 6);
+  }
+
+  if(type === "month"){
+    start.setUTCDate(1);
+    end.setUTCMonth(end.getUTCMonth() + 1);
+    end.setUTCDate(0);
+  }
+
+  startDateFilter.value = start.toISOString().slice(0,10);
+  endDateFilter.value = end.toISOString().slice(0,10);
+
+  renderGrandSummary();
+}
+
+[
+  ["วันนี้", "today"],
+  ["สัปดาห์นี้", "week"],
+  ["เดือนนี้", "month"]
+].forEach(([label, type]) => {
+
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.textContent = label;
+  btn.style.cssText =
+    "padding:9px;margin:3px;background:#168b48;color:white;border:0;border-radius:7px;";
+
+  btn.onclick = () => setReportRange(type);
+
+  quickFilter.appendChild(btn);
+});
+
+report.appendChild(quickFilter);
 const reportDetail = document.createElement("div");
 reportDetail.style.whiteSpace = "pre-line";
 report.appendChild(reportDetail);
