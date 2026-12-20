@@ -1995,75 +1995,7 @@ item.appendChild(paymentHistory);
   });
 
 
-  // ===== ประวัติการรับเงินนำส่งจากไรเดอร์ =====
-  const paymentHistory = document.createElement("section");
-  paymentHistory.style.cssText =
-    "margin-top:20px;padding:15px;background:#eef4f8;border-radius:10px;";
-
-  const historyTitle = document.createElement("h3");
-  historyTitle.textContent = "📜 ประวัติการรับเงินนำส่ง";
-  paymentHistory.appendChild(historyTitle);
-
-  const {data: payments, error: historyError} = await db.rpc(
-    "get_admin_rider_remittance_history"
-  );
-
-  if(historyError){
-
-    const errorText = document.createElement("p");
-    errorText.textContent =
-      "โหลดประวัติไม่สำเร็จ: " + historyError.message;
-
-    paymentHistory.appendChild(errorText);
-
-  }else{
-
-    const filterDate = document.createElement("input");
-    filterDate.type = "date";
-    filterDate.style.cssText =
-      "padding:10px;width:100%;margin:8px 0;box-sizing:border-box;";
-
-    const filterRider = document.createElement("select");
-    filterRider.style.cssText =
-      "padding:10px;width:100%;margin:8px 0;";
-
-    const allOption = document.createElement("option");
-    allOption.value = "";
-    allOption.textContent = "ไรเดอร์ทุกคน";
-    filterRider.appendChild(allOption);
-
-    const riderNames = [...new Set(
-      (payments || []).map(p => p.rider_name)
-    )].sort();
-
-    riderNames.forEach(name => {
-      const option = document.createElement("option");
-      option.value = name;
-      option.textContent = name;
-      filterRider.appendChild(option);
-    });
-
-    const resultList = document.createElement("div");
-
-    function renderPaymentHistory(){
-
-      resultList.replaceChildren();
-
-      const filtered = (payments || []).filter(p => {
-
-        const dateMatch =
-          !filterDate.value ||
-          p.business_date === filterDate.value;
-
-        const riderMatch =
-          !filterRider.value ||
-          p.rider_name === filterRider.value;
-
-        return dateMatch && riderMatch;
-      });
-
-
-
+  
 }
 
 
