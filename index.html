@@ -1335,6 +1335,67 @@ async function loadAdminWithdrawals(){
     list.appendChild(item);
   });
 }
+// ===== โหลดบัญชีรับเงินนำส่งจากไรเดอร์สำหรับแอดมิน =====
+async function loadAdminRemittances(){
+
+  const panel = document.getElementById("adminRemittancePanel");
+  const list = document.getElementById("adminRemittanceList");
+
+  if(!panel || !list || !currentUser) return;
+
+  const {data: profile, error: profileError} = await db
+    .from("profiles")
+    .select("role")
+    .eq("id", currentUser.id)
+    .single();
+
+  if(profileError || profile?.role !== "admin"){
+    panel.style.display = "none";
+    return;
+  }
+
+  panel.style.display = "block";
+  list.textContent = "กำลังโหลดบัญชีนำส่งเงิน...";
+
+  const {data, error} = await db.rpc(
+    "get_admin_rider_remittances"
+  );
+
+  if(error){
+    list.textContent = "โหลดไม่สำเร็จ: " + error.message;
+    return;
+  }
+
+  list.replaceChildren();
+
+  if(!data || data.length === 0){
+    list.textContent = "ยังไม่มีรายการนำส่งเงิน";
+    return;
+  }
+
+  data.forEach(r => {
+
+    const item = document.createElement("div");
+    item.style.cssText =
+      "padding:12px;margin:10px 0;background:#f5f5f5;border-radius:8px;";
+
+    const detail = document.createElement("div");
+
+    detail.textContent =
+      "ไรเดอร์: " + r.rider_name +
+      "\nวันที่: " + new Date(r.business_date).toLocaleDateString("th-TH") +
+      "\nวิธีรับเงิน: " +
+      (r.payment_method === "cash" ? "เงินสด" : "โอนเงิน") +
+      "\nยอดที่ต้องนำส่ง: " + Number(r.amount_due).toFixed(2) + " บาท" +
+      "\nรับแล้ว: " + Number(r.amount_received).toFixed(2) + " บาท" +
+      "\nคงเหลือ: " + Number(r.balance).toFixed(2) + " บาท";
+
+    detail.style.whiteSpace = "pre-line";
+    item.appendChild(detail);
+
+    list.appendChild(item);
+  });
+}
 let customerFoods = [];
 let cartItems = [];
 let cartShopId = null;
