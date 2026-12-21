@@ -66,6 +66,16 @@ style="background:#168b48;color:white;">
 <div id="userPanel" hidden>
   <p id="userInfo"></p>
 
+<button type="button"
+        onclick="loadMyRiderApplicationStatus()"
+        style="width:100%;margin-top:10px;padding:13px;background:white;color:#168b48;border:1px solid #168b48;border-radius:8px;">
+  🔎 ตรวจสอบสถานะใบสมัครไรเดอร์
+</button>
+
+<div id="myRiderApplicationStatus"
+     style="display:none;margin-top:12px;padding:15px;background:#f1f8f3;border-radius:8px;">
+</div>
+
   <button class="secondary" onclick="signOut()">
     ออกจากระบบ
   </button>
