@@ -76,16 +76,74 @@ style="background:#168b48;color:white;">
     🛵 สมัครเป็นไรเดอร์
   </button>
 
-  <div id="riderApplicationPanel"
-       style="display:none;margin-top:15px;padding:15px;background:#f1f8f3;border-radius:10px;">
-    <h3>แบบฟอร์มสมัครไรเดอร์</h3>
-    <p>กำลังเตรียมแบบฟอร์มสมัครไรเดอร์</p>
-  </div>
+  
+<div id="riderApplicationPanel"
+     style="display:none;margin-top:15px;padding:15px;background:#f1f8f3;border-radius:10px;">
+
+  <h3>🛵 แบบฟอร์มสมัครไรเดอร์ N FOOD</h3>
+
+  <label>ชื่อ-นามสกุล</label>
+  <input id="riderFullName" type="text" placeholder="ชื่อ-นามสกุล">
+
+  <label>เบอร์โทรศัพท์</label>
+  <input id="riderPhone" type="tel" maxlength="10" placeholder="08XXXXXXXX">
+
+  <label>ที่อยู่ปัจจุบัน</label>
+  <textarea id="riderAddress" placeholder="บ้านเลขที่ หมู่ ตำบล อำเภอ จังหวัด"></textarea>
+
+  <label>ประเภทรถ</label>
+  <select id="riderVehicleType">
+    <option value="motorcycle">รถจักรยานยนต์</option>
+    <option value="car">รถยนต์</option>
+  </select>
+
+  <label>ทะเบียนรถ</label>
+  <input id="riderVehiclePlate" type="text" placeholder="ทะเบียนรถ">
+
+  <hr>
+
+  <h4>🏦 ข้อมูลบัญชีธนาคาร</h4>
+
+  <label>ชื่อธนาคาร</label>
+  <input id="riderBankName" type="text" placeholder="ชื่อธนาคาร">
+
+  <label>ชื่อเจ้าของบัญชี</label>
+  <input id="riderBankAccountName" type="text" placeholder="ชื่อบัญชี">
+
+  <label>เลขบัญชี</label>
+  <input id="riderBankAccountNumber" type="text" placeholder="เลขบัญชี">
+
+  <hr>
+
+  <h4>📄 เอกสารประกอบการสมัคร</h4>
+
+  <label>ใบขับขี่ด้านหน้า</label>
+  <input id="riderLicenseFront" type="file" accept="image/jpeg,image/png">
+
+  <label>ใบขับขี่ด้านหลัง (ถ้ามี)</label>
+  <input id="riderLicenseBack" type="file" accept="image/jpeg,image/png">
+
+  <label>รูปถ่ายผู้สมัคร</label>
+  <input id="riderPortrait" type="file" accept="image/jpeg,image/png">
+
+  <label>ภาพหน้าสมุดบัญชี (ถ้ามี)</label>
+  <input id="riderBankImage" type="file" accept="image/jpeg,image/png">
+
+  <button type="button"
+          onclick="submitRiderApplication()"
+          style="width:100%;margin-top:15px;padding:13px;background:#168b48;color:white;border:0;border-radius:8px;">
+    📨 ส่งใบสมัครไรเดอร์
+  </button>
+
+  <p id="riderApplicationMessage"></p>
+
+</div>
+
 </div>
 
 
 <div id="message"></div>
-<div id="message"></div>
+
 </section>
 <!-- ===== แบบฟอร์มสมัครไรเดอร์ ===== -->
 <section class="panel" id="riderApplicationPanel"
