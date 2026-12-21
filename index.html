@@ -685,6 +685,26 @@ document.getElementById("shopPhone").value="";
 await loadMyShops();
 }
 
+function openRiderApplication(){
+
+  if(!currentUser){
+    alert("กรุณาเข้าสู่ระบบก่อน");
+    return;
+  }
+
+  const panel = document.getElementById(
+    "riderApplicationPanel"
+  );
+
+  if(!panel){
+    alert("ไม่พบแบบฟอร์มสมัครไรเดอร์");
+    return;
+  }
+
+  panel.style.display =
+    panel.style.display === "none" ? "block" : "none";
+}
+
 async function loadMyShops(){
 if(!currentUser)return;
 
