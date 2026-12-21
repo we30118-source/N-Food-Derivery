@@ -1621,6 +1621,110 @@ async function loadAdminRiderApplications(){
       card
     );
 
+    // ===== ปุ่มอนุมัติ / ปฏิเสธใบสมัคร =====
+    if(app.status === "pending"){
+
+      const actionBox = document.createElement("div");
+      actionBox.style.cssText =
+        "display:flex;gap:10px;flex-wrap:wrap;margin-top:15px;";
+
+      const approveBtn = document.createElement("button");
+      approveBtn.type = "button";
+      approveBtn.textContent = "✅ อนุมัติใบสมัคร";
+      approveBtn.style.cssText =
+        "padding:12px;background:#168b48;color:white;border:0;border-radius:8px;";
+
+      const rejectBtn = document.createElement("button");
+      rejectBtn.type = "button";
+      rejectBtn.textContent = "❌ ปฏิเสธใบสมัคร";
+      rejectBtn.style.cssText =
+        "padding:12px;background:#c62828;color:white;border:0;border-radius:8px;";
+
+      approveBtn.onclick = async function(){
+
+        if(!confirm("ยืนยันอนุมัติใบสมัครไรเดอร์รายนี้หรือไม่?")){
+          return;
+        }
+
+        approveBtn.disabled = true;
+        rejectBtn.disabled = true;
+
+        const {data: result, error: reviewError} = await db.rpc(
+          "review_rider_application",
+          {
+            p_application_id: app.id,
+            p_decision: "approved",
+            p_admin_note: "อนุมัติใบสมัคร"
+          }
+        );
+
+        if(reviewError){
+          alert("อนุมัติไม่สำเร็จ: " + reviewError.message);
+          approveBtn.disabled = false;
+          rejectBtn.disabled = false;
+          return;
+        }
+
+        alert("อนุมัติใบสมัครสำเร็จ บัญชีนี้เป็นไรเดอร์แล้ว");
+        await loadAdminRiderApplications();
+      };
+
+      rejectBtn.onclick = async function(){
+
+        const note = prompt("กรุณาระบุเหตุผลที่ปฏิเสธใบสมัคร:");
+
+        if(note === null) return;
+
+        if(!note.trim()){
+          alert("กรุณาระบุเหตุผลก่อนปฏิเสธ");
+          return;
+        }
+
+        if(!confirm("ยืนยันปฏิเสธใบสมัครนี้หรือไม่?")){
+          return;
+        }
+
+        approveBtn.disabled = true;
+        rejectBtn.disabled = true;
+
+        const {data: result, error: reviewError} = await db.rpc(
+          "review_rider_application",
+          {
+            p_application_id: app.id,
+            p_decision: "rejected",
+            p_admin_note: note.trim()
+          }
+        );
+
+        if(reviewError){
+          alert("ปฏิเสธไม่สำเร็จ: " + reviewError.message);
+          approveBtn.disabled = false;
+          rejectBtn.disabled = false;
+          return;
+        }
+
+        alert("ปฏิเสธใบสมัครเรียบร้อย");
+        await loadAdminRiderApplications();
+      };
+
+      actionBox.appendChild(approveBtn);
+      actionBox.appendChild(rejectBtn);
+      card.appendChild(actionBox);
+
+    }else{
+
+      const reviewed = document.createElement("p");
+      reviewed.style.cssText =
+        "padding:10px;background:#e8f5e9;border-radius:8px;";
+
+      reviewed.textContent =
+        "ใบสมัครนี้ได้รับการพิจารณาแล้ว: " +
+        (app.status === "approved" ? "อนุมัติแล้ว" : "ปฏิเสธแล้ว") +
+        (app.admin_note ? "\nหมายเหตุ: " + app.admin_note : "");
+
+      card.appendChild(reviewed);
+    }
+
     list.appendChild(card);
   }
 }
