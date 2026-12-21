@@ -902,6 +902,78 @@ async function submitRiderApplication(){
   }
 }
 
+// ===== ตรวจสอบสถานะใบสมัครไรเดอร์ของสมาชิก =====
+async function loadMyRiderApplicationStatus(){
+
+  const box = document.getElementById("myRiderApplicationStatus");
+
+  if(!currentUser){
+    alert("กรุณาเข้าสู่ระบบก่อน");
+    return;
+  }
+
+  box.style.display = "block";
+  box.textContent = "กำลังตรวจสอบสถานะใบสมัคร...";
+
+  const { data, error } = await db.rpc(
+    "get_my_rider_application_status"
+  );
+
+  if(error){
+    box.textContent = "ตรวจสอบไม่สำเร็จ: " + error.message;
+    return;
+  }
+
+  if(!data || data.length === 0){
+    box.textContent = "ยังไม่มีใบสมัครไรเดอร์";
+    return;
+  }
+
+  const app = data[0];
+
+  let statusText = "";
+
+  if(app.application_status === "pending"){
+    statusText = "⏳ รอผู้ดูแลตรวจสอบ";
+  }else if(app.application_status === "approved"){
+    statusText = "✅ ใบสมัครได้รับการอนุมัติแล้ว";
+  }else if(app.application_status === "rejected"){
+    statusText = "❌ ใบสมัครถูกปฏิเสธ";
+  }else{
+    statusText = "สถานะ: " + app.application_status;
+  }
+
+  box.innerHTML = "";
+
+  const title = document.createElement("h3");
+  title.textContent = "📋 ผลการสมัครไรเดอร์";
+  box.appendChild(title);
+
+  const status = document.createElement("p");
+  status.textContent = statusText;
+  box.appendChild(status);
+
+  if(app.admin_note){
+    const note = document.createElement("p");
+    note.textContent = "หมายเหตุจากแอดมิน: " + app.admin_note;
+    box.appendChild(note);
+  }
+
+  if(app.submitted_at){
+    const date = document.createElement("p");
+    date.textContent = "วันที่สมัคร: " +
+      new Date(app.submitted_at).toLocaleString("th-TH");
+    box.appendChild(date);
+  }
+
+  if(app.reviewed_at){
+    const date = document.createElement("p");
+    date.textContent = "วันที่พิจารณา: " +
+      new Date(app.reviewed_at).toLocaleString("th-TH");
+    box.appendChild(date);
+  }
+}
+
 async function loadMyShops(){
 if(!currentUser)return;
 
