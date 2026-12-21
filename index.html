@@ -62,10 +62,27 @@ style="background:#168b48;color:white;">
  </button> 
 </div>
 
+
 <div id="userPanel" hidden>
   <p id="userInfo"></p>
-  <button class="secondary" onclick="signOut()">ออกจากระบบ</button>
+
+  <button class="secondary" onclick="signOut()">
+    ออกจากระบบ
+  </button>
+
+  <button type="button"
+          onclick="openRiderApplication()"
+          style="display:block;margin-top:12px;padding:12px;background:#168b48;color:white;border:0;border-radius:8px;width:100%;">
+    🛵 สมัครเป็นไรเดอร์
+  </button>
+
+  <div id="riderApplicationPanel"
+       style="display:none;margin-top:15px;padding:15px;background:#f1f8f3;border-radius:10px;">
+    <h3>แบบฟอร์มสมัครไรเดอร์</h3>
+    <p>กำลังเตรียมแบบฟอร์มสมัครไรเดอร์</p>
+  </div>
 </div>
+
 
 <div id="message"></div>
 <div id="message"></div>
