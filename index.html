@@ -763,6 +763,135 @@ function openRiderApplication(){
     panel.style.display === "none" ? "block" : "none";
 }
 
+// ===== ส่งใบสมัครไรเดอร์ =====
+let riderApplicationSubmitting = false;
+
+async function submitRiderApplication(){
+
+  if(riderApplicationSubmitting) return;
+
+  const message = document.getElementById("riderApplicationMessage");
+
+  const say = (text) => {
+    if(message) message.textContent = text;
+  };
+
+  if(!currentUser){
+    say("กรุณาเข้าสู่ระบบก่อน");
+    return;
+  }
+
+  const fullName = document.getElementById("riderFullName").value.trim();
+  const phone = document.getElementById("riderPhone").value.trim();
+  const address = document.getElementById("riderAddress").value.trim();
+  const vehicleType = document.getElementById("riderVehicleType").value;
+  const vehiclePlate = document.getElementById("riderVehiclePlate").value.trim();
+
+  const bankName = document.getElementById("riderBankName").value.trim();
+  const bankAccountName = document.getElementById("riderBankAccountName").value.trim();
+  const bankAccountNumber = document.getElementById("riderBankAccountNumber").value.trim();
+
+  const licenseFront = document.getElementById("riderLicenseFront").files[0];
+  const licenseBack = document.getElementById("riderLicenseBack").files[0];
+  const portrait = document.getElementById("riderPortrait").files[0];
+  const bankImage = document.getElementById("riderBankImage").files[0];
+
+  if(!fullName || !phone || !address || !vehiclePlate ||
+     !bankName || !bankAccountName || !bankAccountNumber){
+    say("กรุณากรอกข้อมูลให้ครบทุกช่อง");
+    return;
+  }
+
+  if(!/^[0-9]{10}$/.test(phone)){
+    say("กรุณากรอกเบอร์โทรศัพท์ 10 หลัก");
+    return;
+  }
+
+  if(!licenseFront || !portrait){
+    say("กรุณาแนบใบขับขี่ด้านหน้าและรูปถ่ายผู้สมัคร");
+    return;
+  }
+
+  const files = [licenseFront, licenseBack, portrait, bankImage].filter(Boolean);
+
+  for(const file of files){
+    if(!["image/jpeg","image/png"].includes(file.type)){
+      say("เอกสารต้องเป็นไฟล์ JPG หรือ PNG เท่านั้น");
+      return;
+    }
+
+    if(file.size > 5 * 1024 * 1024){
+      say("ไฟล์แต่ละไฟล์ต้องมีขนาดไม่เกิน 5 MB");
+      return;
+    }
+  }
+
+  riderApplicationSubmitting = true;
+  say("กำลังส่งใบสมัคร กรุณารอสักครู่...");
+
+  const uploadedPaths = [];
+
+  try {
+
+    const uploadDocument = async (file) => {
+      if(!file) return null;
+
+      const extension = file.type === "image/png" ? "png" : "jpg";
+      const path = currentUser.id + "/" + crypto.randomUUID() + "." + extension;
+
+      const { error } = await db.storage
+        .from("rider-documents")
+        .upload(path, file, {
+          upsert: false,
+          contentType: file.type
+        });
+
+      if(error) throw error;
+
+      uploadedPaths.push(path);
+      return path;
+    };
+
+    const licenseFrontPath = await uploadDocument(licenseFront);
+    const licenseBackPath = await uploadDocument(licenseBack);
+    const portraitPath = await uploadDocument(portrait);
+    const bankImagePath = await uploadDocument(bankImage);
+
+    const { data, error } = await db.rpc("submit_rider_application", {
+      p_full_name: fullName,
+      p_phone: phone,
+      p_address: address,
+      p_vehicle_type: vehicleType,
+      p_vehicle_plate: vehiclePlate,
+      p_bank_name: bankName,
+      p_bank_account_name: bankAccountName,
+      p_bank_account_number: bankAccountNumber,
+      p_license_front_path: licenseFrontPath,
+      p_license_back_path: licenseBackPath,
+      p_portrait_path: portraitPath,
+      p_bank_image_path: bankImagePath
+    });
+
+    if(error) throw error;
+
+    say("ส่งใบสมัครสำเร็จแล้ว กรุณารอผู้ดูแลตรวจสอบ");
+
+  } catch(error) {
+
+    if(uploadedPaths.length){
+      await db.storage
+        .from("rider-documents")
+        .remove(uploadedPaths);
+    }
+
+    console.error("Rider application error:", error);
+    say("ส่งใบสมัครไม่สำเร็จ: " + (error.message || "กรุณาลองใหม่"));
+
+  } finally {
+    riderApplicationSubmitting = false;
+  }
+}
+
 async function loadMyShops(){
 if(!currentUser)return;
 
