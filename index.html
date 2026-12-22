@@ -308,18 +308,39 @@ style="background:#168b48;color:white;">
 </section>
 
 <section class="panel" id="shopPanel">
+
 <h2>🏪 สมัครเป็นร้านค้า</h2>
 <p class="small">กรอกข้อมูลร้านค้าของคุณเพื่อเริ่มต้นใช้งาน N FOOD</p>
+
 <label>ชื่อร้านอาหาร</label>
 <input id="shopName" maxlength="100" placeholder="เช่น ร้านอาหารตามสั่ง">
+
 <label>ที่อยู่ร้าน</label>
 <textarea id="shopAddress" rows="3" placeholder="บ้านเลขที่ หมู่บ้าน ตำบล อำเภอ"></textarea>
+
 <label>เบอร์โทรศัพท์ร้าน</label>
 <input id="shopPhone" type="tel" maxlength="10" inputmode="numeric" placeholder="เบอร์โทรศัพท์ 10 หลัก">
+
+<hr>
+<h3>🏦 บัญชีธนาคารรับเงินของร้าน</h3>
+
+<label>ชื่อธนาคาร</label>
+<input id="shopBankName" maxlength="100" placeholder="เช่น ธนาคารกสิกรไทย">
+
+<label>ชื่อเจ้าของบัญชี</label>
+<input id="shopBankAccountName" maxlength="150" placeholder="ชื่อ-นามสกุลตามบัญชี">
+
+<label>เลขที่บัญชี</label>
+<input id="shopBankAccountNumber" type="text" maxlength="30" inputmode="numeric" placeholder="กรอกเลขบัญชี">
+
+<label>รูปหน้าสมุดบัญชี (ถ้ามี)</label>
+<input id="shopBankImage" type="file" accept="image/jpeg,image/png">
+
 <button onclick="saveShop()">บันทึกร้านค้า</button>
 <p id="shopMessage"></p>
 <div id="myShops"></div>
 </section>
+
 
 <h2>🔥 เมนูแนะนำ</h2>
 <div id="menu"></div>
