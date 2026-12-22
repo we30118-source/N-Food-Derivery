@@ -285,6 +285,12 @@ style="background:#168b48;color:white;">
   <h2>💰 บัญชีรับเงินนำส่งจากไรเดอร์</h2>
 
 <button type="button"
+        onclick="openAdminShopGP()"
+        style="width:100%;padding:12px;margin-top:10px;background:#168b48;color:white;border:0;border-radius:8px;">
+  🏪 จัดการ GP และส่วนแบ่งร้านค้า
+</button>
+
+<button type="button"
         onclick="testRiderApplications()"
         style="padding:10px;background:#168b48;color:white;border:0;border-radius:8px;">
   🛵 ทดสอบโหลดใบสมัครไรเดอร์
@@ -304,6 +310,30 @@ style="background:#168b48;color:white;">
   <div id="adminRemittanceList" style="margin-top:15px;">
     กำลังโหลด...
   </div>
+
+<!-- ===== ADMIN จัดการ GP ร้านค้า ===== -->
+<section class="panel" id="adminShopGPPanel"
+         style="display:none;">
+
+  <h2>🏪 จัดการ GP ร้านค้า</h2>
+
+  <button type="button"
+          onclick="loadAdminShopGP()"
+          style="padding:10px;background:#168b48;color:white;border:0;border-radius:8px;">
+    🔄 โหลดรายชื่อร้านค้า
+  </button>
+
+  <button type="button"
+          onclick="closeAdminShopGP()"
+          style="padding:10px;background:white;color:#168b48;border:1px solid #168b48;border-radius:8px;">
+    กลับหน้าแอดมิน
+  </button>
+
+  <div id="adminShopGPList" style="margin-top:15px;">
+    กดโหลดรายชื่อร้านค้า
+  </div>
+
+</section>
 
 </section>
 
