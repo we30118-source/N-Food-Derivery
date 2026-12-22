@@ -2828,6 +2828,7 @@ item.appendChild(paymentHistory);
 
 // ===== ระบบแอดมินจัดการ GP ร้านค้า =====
 
+
 async function openAdminShopGP(){
 
   if(!currentUser){
@@ -2846,18 +2847,33 @@ async function openAdminShopGP(){
     return;
   }
 
+  // ซ่อนหน้าส่วนอื่น
   document.getElementById("adminRemittancePanel").style.display = "none";
-  document.getElementById("adminShopGPPanel").style.display = "block";
+
+  const shopPanel = document.getElementById("shopPanel");
+  if(shopPanel) shopPanel.style.display = "none";
+
+  const gpPanel = document.getElementById("adminShopGPPanel");
+  gpPanel.style.display = "block";
 
   await loadAdminShopGP();
 }
 
 
+
+
 function closeAdminShopGP(){
 
   document.getElementById("adminShopGPPanel").style.display = "none";
-  document.getElementById("adminRemittancePanel").style.display = "block";
+
+  const remittancePanel =
+    document.getElementById("adminRemittancePanel");
+
+  if(remittancePanel){
+    remittancePanel.style.display = "block";
+  }
 }
+
 
 
 async function loadAdminShopGP(){
