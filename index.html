@@ -2785,7 +2785,58 @@ if(refreshError){
     }
 
     item.appendChild(detail);
+    // ===== ปุ่มดูบัญชีธนาคารไรเดอร์ =====
+    const bankBtn = document.createElement("button");
+    bankBtn.textContent = "🏦 ดูบัญชีรับเงิน";
+    bankBtn.style.cssText =
+      "margin-top:12px;margin-right:8px;padding:10px;background:white;color:#168b48;border:1px solid #168b48;border-radius:8px;";
 
+    const bankDetail = document.createElement("div");
+    bankDetail.style.cssText =
+      "display:none;margin-top:10px;padding:12px;background:#eaf5ed;border-radius:8px;white-space:pre-line;";
+
+    bankBtn.onclick = async () => {
+
+      bankBtn.disabled = true;
+      bankBtn.textContent = "กำลังโหลดบัญชี...";
+
+      const { data: bankData, error: bankError } = await db.rpc(
+        "get_admin_rider_bank_account",
+        {
+          p_rider_id: p.rider_id
+        }
+      );
+
+      bankBtn.disabled = false;
+      bankBtn.textContent = "🏦 ดูบัญชีรับเงิน";
+
+      if(bankError){
+        alert("โหลดบัญชีไม่สำเร็จ: " + bankError.message);
+        return;
+      }
+
+      if(!bankData || bankData.length === 0){
+        bankDetail.textContent =
+          "ไรเดอร์ยังไม่ได้บันทึกบัญชีรับเงิน";
+        bankDetail.style.display = "block";
+        return;
+      }
+
+      const b = bankData[0];
+
+      bankDetail.textContent =
+        "ธนาคาร: " + (b.bank_name || "-") +
+        "\nชื่อบัญชี: " + (b.bank_account_name || "-") +
+        "\nเลขบัญชี: " + (b.bank_account_number || "-");
+
+      bankDetail.style.display =
+        bankDetail.style.display === "block"
+          ? "none"
+          : "block";
+    };
+
+    item.appendChild(bankBtn);
+    item.appendChild(bankDetail);
     if(p.status === "pending"){
 
       const paidBtn = document.createElement("button");
