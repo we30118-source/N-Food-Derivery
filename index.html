@@ -1499,19 +1499,24 @@ async function loadShopOrders(){
 
   const {data: orders, error} = await db
     .from("orders")
+    
     .select(`
-      id,
-      delivery_address,
-      total_amount,
-      payment_method,
-      status,
-      created_at,
-      order_items (
-        item_name,
-        quantity,
-        unit_price
-      )
-    `)
+  id,
+  delivery_address,
+  total_amount,
+  food_subtotal,
+  shop_gp_percent,
+  shop_gp_amount,
+  shop_net_amount,
+  payment_method,
+  status,
+  created_at,
+  order_items (
+    item_name,
+    quantity,
+    unit_price
+  )
+`)
     .eq("shop_id", shop.id)
     .order("created_at", {ascending: false});
 
