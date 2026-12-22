@@ -742,36 +742,115 @@ if(error)return showProfileMessage("บันทึกไม่สำเร็�
 showProfileMessage("บันทึกข้อมูลสมาชิกสำเร็จแล้ว","#168b48");
 }
 
+
 async function saveShop(){
-if(!currentUser)return showShopMessage("กรุณาเข้าสู่ระบบก่อน");
+  if(!currentUser){
+    return showShopMessage("กรุณาเข้าสู่ระบบก่อน");
+  }
 
-const shopName=document.getElementById("shopName").value.trim();
-const address=document.getElementById("shopAddress").value.trim();
-const phone=document.getElementById("shopPhone").value.trim();
+  const shopName = document.getElementById("shopName").value.trim();
+  const address = document.getElementById("shopAddress").value.trim();
+  const phone = document.getElementById("shopPhone").value.trim();
 
-if(!shopName)return showShopMessage("กรุณากรอกชื่อร้าน");
-if(!address)return showShopMessage("กรุณากรอกที่อยู่ร้าน");
-if(!/^[0-9]{10}$/.test(phone))return showShopMessage("กรุณากรอกเบอร์ร้าน 10 หลัก");
+  const bankName = document.getElementById("shopBankName").value.trim();
+  const bankAccountName = document.getElementById("shopBankAccountName").value.trim();
+  const bankAccountNumber = document.getElementById("shopBankAccountNumber").value.trim();
+  const bankImage = document.getElementById("shopBankImage").files[0];
 
-showShopMessage("กำลังบันทึกร้านค้า...","#168b48");
+  if(!shopName)return showShopMessage("กรุณากรอกชื่อร้าน");
+  if(!address)return showShopMessage("กรุณากรอกที่อยู่ร้าน");
+  if(!/^[0-9]{10}$/.test(phone))return showShopMessage("กรุณากรอกเบอร์ร้าน 10 หลัก");
 
-const {error}=await db.from("shops").insert({
-owner_id:currentUser.id,
-shop_name:shopName,
-address:address,
-phone:phone,
-is_open:true
-});
+  if(!bankName)return showShopMessage("กรุณากรอกชื่อธนาคาร");
+  if(!bankAccountName)return showShopMessage("กรุณากรอกชื่อเจ้าของบัญชี");
+  if(!/^[0-9]{6,30}$/.test(bankAccountNumber)){
+    return showShopMessage("กรุณาตรวจสอบเลขบัญชีธนาคาร");
+  }
 
-if(error)return showShopMessage("บันทึกร้านค้าไม่สำเร็จ: "+error.message);
+  if(bankImage){
+    if(!["image/jpeg","image/png"].includes(bankImage.type)){
+      return showShopMessage("รูปบัญชีต้องเป็น JPG หรือ PNG");
+    }
+    if(bankImage.size > 5 * 1024 * 1024){
+      return showShopMessage("รูปบัญชีต้องมีขนาดไม่เกิน 5 MB");
+    }
+  }
 
-showShopMessage("ลงทะเบียนร้านค้าสำเร็จแล้ว!","#168b48");
+  showShopMessage("กำลังบันทึกข้อมูลร้านค้า...","#168b48");
 
-document.getElementById("shopName").value="";
-document.getElementById("shopAddress").value="";
-document.getElementById("shopPhone").value="";
+  // 1. บันทึกข้อมูลร้าน
+  const {data:shopData,error:shopError} = await db
+    .from("shops")
+    .insert({
+      owner_id:currentUser.id,
+      shop_name:shopName,
+      address:address,
+      phone:phone,
+      is_open:true
+    })
+    .select("id")
+    .single();
 
-await loadMyShops();
+  if(shopError){
+    return showShopMessage("บันทึกร้านค้าไม่สำเร็จ: "+shopError.message);
+  }
+
+  let bankImagePath = null;
+
+  // 2. อัปโหลดรูปบัญชี (ถ้ามี)
+  if(bankImage){
+    const extension = bankImage.type === "image/png" ? "png" : "jpg";
+
+    bankImagePath =
+      currentUser.id + "/" +
+      shopData.id + "/bank-book." + extension;
+
+    const {error:uploadError} = await db.storage
+      .from("shop-documents")
+      .upload(bankImagePath,bankImage,{
+        contentType:bankImage.type,
+        upsert:true
+      });
+
+    if(uploadError){
+      await db.from("shops").delete().eq("id",shopData.id);
+      return showShopMessage("อัปโหลดรูปบัญชีไม่สำเร็จ: "+uploadError.message);
+    }
+  }
+
+  // 3. บันทึกบัญชีธนาคารแยกตาราง
+  const {error:bankError} = await db
+    .from("shop_bank_accounts")
+    .insert({
+      shop_id:shopData.id,
+      bank_name:bankName,
+      bank_account_name:bankAccountName,
+      bank_account_number:bankAccountNumber,
+      bank_image_path:bankImagePath
+    });
+
+  if(bankError){
+    if(bankImagePath){
+      await db.storage.from("shop-documents").remove([bankImagePath]);
+    }
+
+    await db.from("shops").delete().eq("id",shopData.id);
+
+    return showShopMessage("บันทึกบัญชีธนาคารไม่สำเร็จ: "+bankError.message);
+  }
+
+  // 4. แจ้งผลสำเร็จ
+  showShopMessage("ลงทะเบียนร้านค้าและบัญชีธนาคารสำเร็จแล้ว!","#168b48");
+
+  document.getElementById("shopName").value="";
+  document.getElementById("shopAddress").value="";
+  document.getElementById("shopPhone").value="";
+  document.getElementById("shopBankName").value="";
+  document.getElementById("shopBankAccountName").value="";
+  document.getElementById("shopBankAccountNumber").value="";
+  document.getElementById("shopBankImage").value="";
+
+  await loadMyShops();
 }
 
 function openRiderApplication(){
