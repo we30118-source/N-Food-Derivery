@@ -1577,10 +1577,39 @@ payment.textContent = "วิธีชำระเงิน: " + paymentText;
       items.appendChild(p);
     });
 
-    const total = document.createElement("strong");
-    total.textContent = "ยอดรวม " + order.total_amount + " บาท";
+    // ยอดอาหาร
+const foodSubtotal = document.createElement("div");
+foodSubtotal.textContent =
+  "ค่าอาหาร " + Number(order.food_subtotal || 0).toFixed(2) + " บาท";
 
-    box.append(number, status, address, payment, items, total);
+// GP
+const gp = document.createElement("div");
+gp.textContent =
+  "หัก GP " +
+  Number(order.shop_gp_percent || 0).toFixed(2) +
+  "% = " +
+  Number(order.shop_gp_amount || 0).toFixed(2) +
+  " บาท";
+
+// ร้านได้รับสุทธิ
+const shopNet = document.createElement("strong");
+shopNet.style.display = "block";
+shopNet.style.marginTop = "8px";
+shopNet.textContent =
+  "ร้านได้รับสุทธิ " +
+  Number(order.shop_net_amount || 0).toFixed(2) +
+  " บาท";
+
+box.append(
+  number,
+  status,
+  address,
+  payment,
+  items,
+  foodSubtotal,
+  gp,
+  shopNet
+);
 
     let nextStatus = null;
     let buttonText = "";
