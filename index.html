@@ -2826,6 +2826,149 @@ item.appendChild(paymentHistory);
 }
 
 
+// ===== ระบบแอดมินจัดการ GP ร้านค้า =====
+
+async function openAdminShopGP(){
+
+  if(!currentUser){
+    alert("กรุณาเข้าสู่ระบบก่อน");
+    return;
+  }
+
+  const {data: profile, error} = await db
+    .from("profiles")
+    .select("role")
+    .eq("id", currentUser.id)
+    .single();
+
+  if(error || profile?.role !== "admin"){
+    alert("เฉพาะแอดมินเท่านั้น");
+    return;
+  }
+
+  document.getElementById("adminRemittancePanel").style.display = "none";
+  document.getElementById("adminShopGPPanel").style.display = "block";
+
+  await loadAdminShopGP();
+}
+
+
+function closeAdminShopGP(){
+
+  document.getElementById("adminShopGPPanel").style.display = "none";
+  document.getElementById("adminRemittancePanel").style.display = "block";
+}
+
+
+async function loadAdminShopGP(){
+
+  const list = document.getElementById("adminShopGPList");
+
+  if(!list || !currentUser) return;
+
+  list.textContent = "กำลังโหลดรายชื่อร้านค้า...";
+
+  const {data, error} = await db.rpc(
+    "get_admin_shop_gp_settings"
+  );
+
+  if(error){
+    list.textContent = "โหลดไม่สำเร็จ: " + error.message;
+    return;
+  }
+
+  list.replaceChildren();
+
+  if(!data || data.length === 0){
+    list.textContent = "ยังไม่มีร้านค้า";
+    return;
+  }
+
+  data.forEach(shop => {
+
+    const item = document.createElement("div");
+
+    item.style.cssText =
+      "padding:14px;margin:12px 0;background:#f1f8f3;border-radius:10px;";
+
+    const name = document.createElement("h3");
+    name.textContent = "🏪 " + shop.shop_name;
+
+    const current = document.createElement("p");
+    current.textContent =
+      "GP ปัจจุบัน: " + Number(shop.gp_percent).toFixed(2) + "%";
+
+    const label = document.createElement("label");
+    label.textContent = "กำหนด GP ใหม่ (%)";
+
+    const input = document.createElement("input");
+    input.type = "number";
+    input.min = "0";
+    input.max = "100";
+    input.step = "0.01";
+    input.value = Number(shop.gp_percent).toFixed(2);
+    input.style.cssText =
+      "display:block;width:100%;padding:10px;margin:8px 0;";
+
+    const saveButton = document.createElement("button");
+    saveButton.textContent = "💾 บันทึก GP";
+    saveButton.style.cssText =
+      "padding:10px 16px;background:#168b48;color:white;border:0;border-radius:8px;";
+
+    saveButton.onclick = async () => {
+
+      const percent = Number(input.value);
+
+      if(
+        input.value.trim() === "" ||
+        !Number.isFinite(percent) ||
+        percent < 0 ||
+        percent > 100
+      ){
+        alert("กรุณากรอก GP ระหว่าง 0 ถึง 100");
+        return;
+      }
+
+      if(!confirm(
+        "ยืนยันกำหนด GP ร้าน " +
+        shop.shop_name +
+        " เป็น " + percent.toFixed(2) + "% ใช่หรือไม่?"
+      )){
+        return;
+      }
+
+      saveButton.disabled = true;
+      saveButton.textContent = "กำลังบันทึก...";
+
+      const {error: saveError} = await db.rpc(
+        "set_admin_shop_gp",
+        {
+          p_shop_id: shop.shop_id,
+          p_gp_percent: percent
+        }
+      );
+
+      if(saveError){
+        alert("บันทึกไม่สำเร็จ: " + saveError.message);
+        saveButton.disabled = false;
+        saveButton.textContent = "💾 บันทึก GP";
+        return;
+      }
+
+      alert("บันทึก GP สำเร็จ");
+      await loadAdminShopGP();
+    };
+
+    item.appendChild(name);
+    item.appendChild(current);
+    item.appendChild(label);
+    item.appendChild(input);
+    item.appendChild(saveButton);
+
+    list.appendChild(item);
+  });
+}
+
 // ===== ระบบจ่ายเงินไรเดอร์รายสัปดาห์ =====
 async function loadAdminWeeklyPayouts(){
 
